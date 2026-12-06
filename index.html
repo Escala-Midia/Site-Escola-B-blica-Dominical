@@ -406,7 +406,7 @@ table tr:hover td:first-child{box-shadow:inset 3px 0 0 rgba(199,154,59,.7)}
 .logo{border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.28),0 0 0 1px rgba(255,255,255,.14)}
 .heroin .logo{border-radius:20px}
 .fld{display:grid;gap:.3rem;margin-bottom:.75rem}
-.fld input{width:100%}
+.fld input{width:100%}.fld details{margin-top:.2rem}.fld summary{cursor:pointer;font-size:.85rem}.fld .sql{margin-top:.5rem}
 .oftot{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.65rem .8rem;border-radius:12px;background:linear-gradient(90deg,rgba(199,154,59,.16),rgba(199,154,59,.05));border:1px solid rgba(199,154,59,.35)}
 .oftot span{color:var(--mut);font-weight:600;font-size:.85rem}
 .oftot b{font:600 1.25rem var(--serif);color:var(--ink)}
@@ -771,10 +771,12 @@ function classe(){
   const ger=all.length?`<div class="card tw noprint"><h3>Gerenciar alunos</h3><table>${all.map(s=>`<tr><td>${E(s.nome)} ${s.ativo?'':'<span class="mut">(inativo)</span>'}<div class="mut">${E(s.obs||'')}</div></td><td>${can.alunos()?`<select data-a="move" data-id="${s.id}"><option value="">Transferir para…</option>${activeCls().filter(x=>x.id!=c.id&&!kids(x).length).map(x=>`<option value="${x.id}">${E(x.nome)}</option>`).join('')}</select>`:''}</td><td>${can.alunos()?`<button class="b sec sm" data-a="ren" data-id="${s.id}">${I('pencil',14)} Editar</button> <button class="b sec sm" data-a="obs" data-id="${s.id}">Obs.</button> <button class="b sec sm" data-a="des" data-id="${s.id}">${s.ativo?'Desativar':'Reativar'}</button> `:''}<button class="b red sm" data-a="del" data-id="${s.id}">${I('trash-2',14)} Excluir</button></td></tr>`).join('')}</table><p class="mut">Desativar mantém o histórico dos domingos anteriores.</p></div>`:'';
   const visit=`<div class="card"><h3>${I('user-plus',17)} Visitantes</h3><div class="row"><input type="number" min="0" inputmode="numeric" data-a="vis" value="${q?.visitantes||0}" onfocus="this.select()"><span class="mut">quantidade de visitantes na classe</span></div></div>`;
   const pixV=+(q?.oferta_pix||0), totV=+(q?.oferta||0), cashV=Math.round((totV-pixV)*100)/100, cur2=v=>(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-  const obsV=q?.oferta_obs||'', sqlNote=(S.role==='pastor'&&!(S.pixOk&&S.obsOk))?`<div class="fld"><span class="mut">Para liberar Pix e observação, rode este código uma vez no SQL Editor do Supabase.</span><button class="b sec sm" data-a="copySqlPix">${I('copy',14)} Copiar código</button></div>`:'';
-  const ofe=`<div class="card"><h3>${I('coins',17)} Oferta do domingo</h3><label class="fld"><span class="mut">Dinheiro</span><input data-a="oferta" inputmode="decimal" value="${cur2(cashV)}" onfocus="this.select()"></label>${S.pixOk?`<label class="fld"><span class="mut">Valor recebido no Pix</span><input data-a="pix" inputmode="decimal" value="${cur2(pixV)}" onfocus="this.select()"></label>`:''}${S.obsOk?`<label class="fld"><span class="mut">Observação</span><input data-a="ofobs" type="text" maxlength="200" value="${E(obsV)}" placeholder="Ex.: Pix do irmão João"></label>`:''}${sqlNote}<div class="oftot"><span>Total da oferta</span><b>${BRL(totV)}</b></div></div>`;
+  const obsV=q?.oferta_obs||'';
+  const ofe=`<div class="card"><h3>${I('coins',17)} Oferta do domingo</h3><label class="fld"><span class="mut">Dinheiro</span><input data-a="oferta" inputmode="decimal" value="${cur2(cashV)}" onfocus="this.select()"></label><div class="oftot"><span>Total da oferta</span><b>${BRL(totV)}</b></div></div>`;
+  const pixNote=(S.pixOk&&S.obsOk)?'':`<div class="fld"><span class="mut">${S.pixOk||S.obsOk?'Falta ativar um campo no banco de dados.':'Estes campos ainda não foram ativados no banco de dados.'} Copie o código, cole no SQL Editor do Supabase e clique em Run (só uma vez).</span><button class="b sec sm" data-a="copySqlPix">${I('copy',14)} Copiar código</button><details><summary class="mut">Ver código</summary><pre class="sql">${E(SQL_PIX)}</pre></details></div>`;
+  const pixc=`<div class="card"><h3>${I('receipt',17)} Pix e observação</h3>${S.pixOk?`<label class="fld"><span class="mut">Valor recebido no Pix (somado ao total)</span><input data-a="pix" inputmode="decimal" value="${cur2(pixV)}" onfocus="this.select()"></label>`:''}${S.obsOk?`<label class="fld"><span class="mut">Observação</span><input data-a="ofobs" type="text" maxlength="200" value="${E(obsV)}" placeholder="Ex.: Pix do irmão João"></label>`:''}${pixNote}</div>`;
   return `<h2>${ico(c)} ${E(c.nome)} — ${fd(S.date)}</h2><div class="grid stats">${[['Matriculados',q?g.mat:cur],['Presentes',g.pres],['Faltas',g.falt],['Bíblias',g.bib],['Revistas',g.rev],['Visitantes',g.vis]].map(([l,v])=>statCard(l,v)).join('')}</div>${cad}
-  <div class="split"><div class="col">${sem?semBtn():body}</div><aside class="side">${visit}${ofe}</aside></div>${ger}`;
+  <div class="split"><div class="col">${sem?semBtn():body}</div><aside class="side">${visit}${ofe}${pixc}</aside></div>${ger}`;
 }
 
 function tabela(d){
@@ -785,7 +787,7 @@ function tabela(d){
 function confOf(){
   if(!can.geral()||semAula(S.date))return '';
   const hd=`<h3>${I('coins',17)} Pix e observações da oferta</h3>`;
-  if(!S.pixOk&&!S.obsOk)return `<div class="card noprint">${hd}<p class="mut">Este recurso ainda não foi ativado no banco de dados.${S.role==='pastor'?'':' Peça ao Superintendente para ativá-lo.'}</p>${S.role==='pastor'?`<p><button class="b sec sm" data-a="copySqlPix">${I('copy',14)} Copiar código para o Supabase</button></p>`:''}</div>`;
+  if(!S.pixOk&&!S.obsOk)return `<div class="card noprint">${hd}<p class="mut">Este recurso ainda não foi ativado no banco de dados.</p><p><button class="b sec sm" data-a="copySqlPix">${I('copy',14)} Copiar código para o Supabase</button></p></div>`;
   const cur=v=>(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
   const rows=leaves().map(c=>{const q=S.cs.find(x=>x.data==S.date&&x.class_id==c.id),pix=+(q?.oferta_pix||0),tot=+(q?.oferta||0),cash=Math.round((tot-pix)*100)/100;
     return `<tr><td>${ico(c)} ${E(c.nome)}</td><td><input data-a="oferta" data-cid="${c.id}" inputmode="decimal" aria-label="Dinheiro de ${E(c.nome)}" value="${cur(cash)}" onfocus="this.select()"></td>${S.pixOk?`<td><input data-a="pix" data-cid="${c.id}" inputmode="decimal" aria-label="Pix de ${E(c.nome)}" value="${cur(pix)}" onfocus="this.select()"></td>`:''}${S.obsOk?`<td><input class="obsin" data-a="ofobs" data-cid="${c.id}" type="text" maxlength="200" aria-label="Observação de ${E(c.nome)}" value="${E(q?.oferta_obs||'')}" placeholder="Observação"></td>`:''}<td class="n"><b>${BRL(tot)}</b></td></tr>`}).join('');
