@@ -490,8 +490,11 @@ body.inst-on .b.inst{display:inline-flex!important}
 .es-txt{white-space:pre-wrap;word-break:break-word;margin:0 0 .8rem;padding:.9rem 1rem;background:#f6f8fc;border:1px solid var(--line);border-radius:12px;font:400 .9rem/1.55 var(--sans);max-height:320px;overflow:auto}
 .es .b,.es-ch .b{min-height:44px}
 .b.wa{background:#1d9d55;border-color:#1d9d55;color:#fff}.b.wa:hover{background:#178246;border-color:#178246}
-.es-fx{display:grid;gap:.9rem;grid-template-columns:1fr}
-@media(min-width:700px){.es-fx{grid-template-columns:2fr 1fr 1fr}}
+.es-fx{display:grid;gap:.9rem;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.es-fx{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}}
+.es-f input[type=time]{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;text-align:left;padding:0 .8rem}
+.es-f input[type=time]::-webkit-date-and-time-value{text-align:left}
+.es-lock-card{max-width:440px}.es-lock-card .es-f{margin-bottom:.8rem}
 .es-f{display:grid;gap:.3rem;min-width:0}
 .es-f>span{color:var(--mut);font:600 .78rem var(--sans)}
 .es-f select,.es-f input{width:100%;height:44px}
@@ -681,8 +684,8 @@ function money(v){const n=parseFloat(String(v).replace(/[^\d,.-]/g,'').replace(/
 document.addEventListener('click', async e => {
   const t=e.target.closest('[data-a]');if(!t)return;
   const a=t.dataset.a,id=t.dataset.id;
-  if(a==='role'){if(id==='pastor'&&!S.pastorOk){S.pwFor='pastor';S.askPw=true;render();setTimeout(()=>{const i=$('#pw');if(i)i.focus()},50)}else if(id==='tes'){if(S.tesOk){S.role='tes';S.view='fin';render()}else{S.pwFor='tes';S.askPw=true;render();setTimeout(()=>{const i=$('#pw');if(i)i.focus()},50)}}else{S.role=id;if(id!=='pastor'&&id!=='esc')localStorage.setItem('ebd_role',id);if(id==='esc'){S.esc.mode=null;S.esc.draft=null;loadEsc()}S.view='painel';render()}}
-  else if(a==='troca'){localStorage.removeItem('ebd_role');S.role=null;S.esc.mode=null;S.esc.draft=null;S.tesOk=false;S.pastorOk=false;S.askPw=false;S.finForm=null;S.finTab=null;S.keep={};render()}
+  if(a==='role'){if(id==='pastor'&&!S.pastorOk){S.pwFor='pastor';S.askPw=true;render();setTimeout(()=>{const i=$('#pw');if(i)i.focus()},50)}else if(id==='tes'){if(S.tesOk){S.role='tes';S.view='fin';render()}else{S.pwFor='tes';S.askPw=true;render();setTimeout(()=>{const i=$('#pw');if(i)i.focus()},50)}}else{S.role=id;if(id!=='pastor'&&id!=='esc')localStorage.setItem('ebd_role',id);if(id==='esc'){S.esc.mode=null;S.esc.supOk=false;S.esc.draft=null;loadEsc()}S.view='painel';render()}}
+  else if(a==='troca'){localStorage.removeItem('ebd_role');S.role=null;S.esc.mode=null;S.esc.supOk=false;S.esc.draft=null;S.tesOk=false;S.pastorOk=false;S.askPw=false;S.finForm=null;S.finTab=null;S.keep={};render()}
   else if(a==='pwOk'){tryPw()}
   else if(a==='pwBack'){S.askPw=false;render()}
   else if(a==='finForm'&&can.fin()){S.finForm=S.finForm===id?null:id;S.keep={};render();setTimeout(()=>{const i=$('#fvalor');if(i)i.focus()},50)}
@@ -1052,13 +1055,30 @@ do $$ begin
   alter publication supabase_realtime add table public.escalas, public.escala_classes, public.escala_presenca;
 exception when others then null;
 end $$;
+create table if not exists public.escala_config (
+  id int primary key default 1 check (id = 1),
+  senha_hash text not null,
+  updated_at timestamptz default now()
+);
+alter table public.escala_config enable row level security;
+drop policy if exists p_esc4 on public.escala_config;
+create policy p_esc4 on public.escala_config for all to anon using (true) with check (true);
+notify pgrst, 'reload schema';`;
+const SQL_ESC_CFG = `create table if not exists public.escala_config (
+  id int primary key default 1 check (id = 1),
+  senha_hash text not null,
+  updated_at timestamptz default now()
+);
+alter table public.escala_config enable row level security;
+drop policy if exists p_esc4 on public.escala_config;
+create policy p_esc4 on public.escala_config for all to anon using (true) with check (true);
 notify pgrst, 'reload schema';`;
 const ESC_CLS=[
   {k:'jovens',nome:'Classe dos Jovens',ic:'zap',emo:'🧑',profs:['Professor Carlos','Professor Nelson']},
   {k:'adultos',nome:'Classe dos Adultos',ic:'users',emo:'👥',profs:['Pastor Edson','Evangelista Alex','Diácono Denson']}
 ];
 const ESC_LICOES=13, ESC_CULTO='Escola Bíblica';
-S.esc={mode:null,mes:ymd(new Date()).slice(0,7),dia:null,rows:[],cls:[],pres:[],err:null,draft:null,all:false};
+S.esc={mode:null,mes:ymd(new Date()).slice(0,7),dia:null,rows:[],cls:[],pres:[],err:null,draft:null,all:false,pw:null,cfgErr:null,supOk:false};
 let tE;
 
 const escLong=d=>{const [y,m,dd]=d.split('-');return `${+dd} de ${MESES[+m-1]} de ${y}`};
@@ -1073,6 +1093,8 @@ function escInit(){const hoje=ymd(new Date()),ds=S.esc.rows.map(r=>r.data).sort(
 async function loadEsc(){
   if(!sb)return;
   const [a,b,c]=await Promise.all([sb.from('escalas').select('*').order('data'),sb.from('escala_classes').select('*'),sb.from('escala_presenca').select('*')]);
+  const cf=await sb.from('escala_config').select('senha_hash').eq('id',1).maybeSingle();
+  if(cf.error){S.esc.cfgErr=cf.error.message}else{S.esc.cfgErr=null;S.esc.pw=cf.data?.senha_hash||null}
   const er=a.error||b.error||c.error;
   if(er){S.esc.err=er.message}else{S.esc.err=null;S.esc.rows=a.data;S.esc.cls=b.data;S.esc.pres=c.data;if(S.esc.mode&&!S.esc.dia)escInit()}
   if(S.role==='esc'||S.view==='classe')render();
@@ -1096,6 +1118,33 @@ function escTexto(d){
   });
   return t+`\n🙏 Deus abençoe a todos!`;
 }
+async function escHash(v){const b=new TextEncoder().encode('ebd-esc:'+v),h=await crypto.subtle.digest('SHA-256',b);return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function escLock(){
+  if(S.esc.cfgErr)return `<div class="card"><h3>Falta ativar a senha do Superintendente</h3><p class="mut">Abra o Supabase, vá em <b>SQL Editor</b>, cole o código abaixo e clique em <b>Run</b> (só uma vez). Depois recarregue esta página.</p><p><button class="b" data-a="escSql2">${I('copy',16)} Copiar código</button> <button class="b sec" data-a="escMode" data-id="">${I('arrow-left',16)} Voltar</button></p><pre class="sql">${E(SQL_ESC_CFG)}</pre><p class="mut" style="font-size:.8rem">Detalhe técnico: ${E(S.esc.cfgErr)}</p></div>`;
+  const novo=!S.esc.pw;
+  return `<div class="es-head"><h2><span class="ci">${I('church',20)}</span> Superintendente</h2></div><div class="card es-card es-lock-card"><h3>${novo?'Crie sua senha':'Digite sua senha'}</h3><p class="mut">${novo?'Escolha uma senha para entrar como Superintendente. Depois, só será possível entrar com ela.':'Digite a senha para entrar como Superintendente.'}</p><label class="es-f"><span>${novo?'Nova senha':'Senha'}</span><input id="es-pw" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>${novo?`<label class="es-f"><span>Repita a senha</span><input id="es-pw2" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>`:''}<div class="es-act"><button class="b" data-a="escPwOk">${I('lock',16)} ${novo?'Criar senha e entrar':'Entrar'}</button><button class="b sec" data-a="escMode" data-id="">${I('arrow-left',16)} Voltar</button></div></div>`;
+}
+function escSenhaCard(){return `<div class="card es-card es-lock-card" style="max-width:none"><h3>${I('lock',17)} Trocar senha</h3><div class="es-fx" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"><label class="es-f"><span>Senha atual</span><input id="es-pa" type="password" autocomplete="off"></label><label class="es-f"><span>Nova senha</span><input id="es-pn" type="password" autocomplete="off"></label><label class="es-f"><span>Repita a nova senha</span><input id="es-pr" type="password" autocomplete="off"></label></div><div class="es-act"><button class="b" data-a="escPwChg">${I('save',16)} Salvar nova senha</button></div></div>`}
+async function escPwOk(){
+  const v=$('#es-pw')?.value||'',novo=!S.esc.pw;
+  if(novo){
+    if(v.length<4){toast('A senha precisa ter pelo menos 4 caracteres.');return}
+    if(v!==($('#es-pw2')?.value||'')){toast('As senhas não são iguais.');return}
+    const h=await escHash(v),e=(await sb.from('escala_config').insert({id:1,senha_hash:h})).error;
+    if(e){toast('Já existe uma senha ou não foi possível salvar. Tente entrar com a senha.');await loadEsc();return}
+    S.esc.pw=h;
+  }else if(await escHash(v)!==S.esc.pw){toast('Senha incorreta. Por favor, tente novamente.');const i=$('#es-pw');if(i){i.value='';i.focus()}return}
+  S.esc.supOk=true;S.esc.mode='sup';S.esc.draft=null;escInit();render();scrollTo(0,0);
+}
+async function escPwChg(){
+  const a=$('#es-pa')?.value||'',n=$('#es-pn')?.value||'',r=$('#es-pr')?.value||'';
+  if(await escHash(a)!==S.esc.pw){toast('A senha atual está incorreta.');return}
+  if(n.length<4){toast('A nova senha precisa ter pelo menos 4 caracteres.');return}
+  if(n!==r){toast('As senhas não são iguais.');return}
+  const h=await escHash(n),e=(await sb.from('escala_config').update({senha_hash:h,updated_at:new Date().toISOString()}).eq('id',1)).error;
+  if(e){toast('Não foi possível alterar: '+e.message);return}
+  S.esc.pw=h;toast('Senha alterada!');render();
+}
 async function escCopy(txt){
   try{await navigator.clipboard.writeText(txt);toast('Texto copiado!')}
   catch(e){const a=document.createElement('textarea');a.value=txt;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Texto copiado!')}catch(_){toast('Não deu para copiar. Selecione o texto e copie manualmente.')}a.remove()}
@@ -1106,13 +1155,13 @@ function cabEsc(){return `<header>${HB()}<div class="brand">${LOGO}<b>${NOME_EBD
 function escNav(){
   const m=S.esc.mode,sup=m==='sup';
   const it=(id,l,ic)=>`<button class="sb-i" data-a="escGo" data-id="${id}" title="${l}">${I(ic,18)}<span class="sb-l">${l}</span></button>`;
-  if(!m)return `<button class="sb-i on" data-a="escGo" data-id="top" title="Ver escalas" aria-current="page">${I('calendar-days',18)}<span class="sb-l">Ver escalas</span></button>`;
-  return `<div class="sb-sec">${sup?'Superintendente':'Professor'}</div>`+it('top','Calendário','calendar-days')+(sup?it('criar','Criar escala','plus'):'')+it('met','Métricas','trophy')+(sup?it('lanc','Participação','clipboard-check'):'');
+  if(!m||m==='lock')return `<button class="sb-i on" data-a="escGo" data-id="top" title="Ver escalas" aria-current="page">${I('calendar-days',18)}<span class="sb-l">Ver escalas</span></button>`;
+  return `<div class="sb-sec">${sup?'Superintendente':'Professor'}</div>`+it('top','Calendário','calendar-days')+(sup?it('criar','Criar escala','plus'):'')+it('met','Métricas','trophy')+(sup?it('lanc','Participação','clipboard-check')+it('senha','Trocar senha','lock'):'');
 }
 function escPick(){
   return `<div class="es-head"><h2><span class="ci">${I('calendar-days',20)}</span> Ver escalas</h2></div><p class="mut" style="margin-bottom:1rem">Escolha como você quer acessar as escalas.</p><div class="es-pick">
   <button data-a="escMode" data-id="prof"><i class="big">${I('book-open',26)}</i><b>Professor</b><small>Ver o calendário, a escala de cada domingo, copiar ou compartilhar no WhatsApp e acompanhar as métricas.</small></button>
-  <button data-a="escMode" data-id="sup"><i class="big">${I('church',26)}</i><b>Superintendente</b><small>Tudo do professor, mais criar e editar escalas e lançar a participação de cada domingo.</small></button></div>`;
+  <button data-a="escMode" data-id="sup"><i class="big">${I('church',26)}</i><b>Superintendente</b><small>Tudo do professor, mais criar e editar escalas e lançar a participação de cada domingo. Entra com senha.</small></button></div>`;
 }
 function escCal(){
   const [y,m]=S.esc.mes.split('-').map(Number),nd=new Date(y,m,0).getDate(),off=new Date(y,m-1,1).getDay(),hoje=ymd(new Date());
@@ -1188,10 +1237,11 @@ function escLanc(){
 }
 function escalas(){
   const sql=S.esc.err?`<div class="card"><h3>Falta ativar as escalas no banco de dados</h3><p class="mut">Faça isso uma única vez: abra o Supabase, vá em <b>SQL Editor</b>, cole o código abaixo e clique em <b>Run</b>. Depois recarregue esta página.</p><p><button class="b" data-a="escSql">${I('copy',16)} Copiar código</button></p><pre class="sql">${E(SQL_ESC)}</pre><p class="mut" style="font-size:.8rem">Detalhe técnico: ${E(S.esc.err)}</p></div>`:'';
+  if(S.esc.mode==='lock')return `<div class="es">${sql}${escLock()}</div>`;
   if(!S.esc.mode)return `<div class="es">${sql}${escPick()}</div>`;
   const sup=S.esc.mode==='sup';
   return `<div class="es"><div class="es-head"><h2><span class="ci">${I('calendar-days',20)}</span> Escalas</h2><span class="es-chip">${I(sup?'church':'book-open',14)} ${sup?'Superintendente':'Professor'}</span></div>${sql}
-  <div class="es-top" id="es-top">${escCal()}${escDiaCard()}</div>${sup?`<div id="es-criar">${escForm()}</div>`:''}<div id="es-met">${escMet()}</div>${sup?`<div id="es-lanc">${escLanc()}</div>`:''}</div>`;
+  <div class="es-top" id="es-top">${escCal()}${escDiaCard()}</div>${sup?`<div id="es-criar">${escForm()}</div>`:''}<div id="es-met">${escMet()}</div>${sup?`<div id="es-lanc">${escLanc()}</div><div id="es-senha">${escSenhaCard()}</div>`:''}</div>`;
 }
 /* chamada: professores escalados aparecem na tela da classe */
 function escChamada(c){
@@ -1236,7 +1286,11 @@ document.addEventListener('click',async e=>{
   const t=e.target.closest('[data-a]');if(!t)return;
   const a=t.dataset.a;if(!a.startsWith('esc'))return;
   const id=t.dataset.id,dr=S.esc.draft;
-  if(a==='escMode'){S.esc.mode=id||null;S.esc.draft=null;if(id)escInit();render();scrollTo(0,0)}
+  if(a==='escMode'){S.esc.supOk=false;S.esc.draft=null;S.esc.mode=id==='sup'?'lock':(id||null);if(id==='prof')escInit();render();scrollTo(0,0);if(id==='sup')setTimeout(()=>{const i=$('#es-pw');if(i)i.focus()},50)}
+  else if(['escSave','escDel','escProf','escPwChg'].includes(a)&&!(S.esc.mode==='sup'&&S.esc.supOk)){return}
+  else if(a==='escPwOk'){await escPwOk()}
+  else if(a==='escPwChg'){await escPwChg()}
+  else if(a==='escSql2'){escCopy(SQL_ESC_CFG)}
   else if(a==='escMes'){const [y,m]=S.esc.mes.split('-').map(Number),n=new Date(y,m-1+(+id),1);S.esc.mes=`${n.getFullYear()}-${p2(n.getMonth()+1)}`;render()}
   else if(a==='escDia'){S.esc.dia=id;S.esc.draft=null;render();if(!matchMedia('(min-width:900px)').matches)setTimeout(()=>{const x=document.getElementById('es-dia');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},30)}
   else if(a==='escGo'){const x=document.getElementById('es-'+id);if(x)x.scrollIntoView({behavior:'smooth',block:'start'})}
@@ -1258,6 +1312,7 @@ document.addEventListener('change',e=>{
   else if(a==='escTop'&&x){x.top[t.dataset.n]=t.value;render()}
   else if(a==='escInt'&&x&&t.value){[1,2,3].forEach(n=>x.top[n]=t.value);render()}
 });
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='es-pw'||e.target.id==='es-pw2')){e.preventDefault();escPwOk()}});
 document.addEventListener('input',e=>{
   const t=e.target,a=t.dataset&&t.dataset.a,dr=S.esc.draft;if(!dr)return;
   if(a==='escObs')dr.cls[t.dataset.c].obs=t.value;
