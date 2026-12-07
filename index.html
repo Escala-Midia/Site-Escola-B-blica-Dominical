@@ -435,6 +435,99 @@ body.inst-on .b.inst{display:inline-flex!important}
   .tg button.y{background:var(--ok)!important;box-shadow:none!important}
   .tg button.nn{background:var(--bad)!important;box-shadow:none!important}
 }
+
+/* ---- ESCALAS (escopo .es / .es-*) ---- */
+@media(min-width:768px){.roles button:last-child:nth-child(odd){grid-column:1/-1}}
+.es h4{margin:0 0 .6rem;font:600 .95rem var(--sans)}
+.es-head{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem;margin-bottom:1rem}
+.es-head h2{margin:0}
+.es-chip{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .8rem;border-radius:999px;background:var(--pri2);color:var(--ink2);font:600 .8rem var(--sans)}
+.es-pick{display:grid;gap:1rem;grid-template-columns:1fr;max-width:820px}
+@media(min-width:700px){.es-pick{grid-template-columns:1fr 1fr}}
+.es-pick button{display:flex;flex-direction:column;align-items:flex-start;gap:.7rem;text-align:left;min-height:170px;padding:1.4rem;border-radius:var(--r);border:1px solid var(--line);background:#fff;box-shadow:var(--sh);font:inherit;color:var(--ink);cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+.es-pick button:hover{border-color:var(--gold);box-shadow:0 6px 18px rgba(20,33,61,.1);transform:translateY(-2px)}
+.es-pick .big{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:var(--ink2);color:var(--gold2)}
+.es-pick b{font:600 1.15rem var(--serif)}
+.es-pick small{color:var(--mut);font-size:.88rem;line-height:1.4}
+.es-top{display:grid;gap:1rem;grid-template-columns:1fr;align-items:start;margin-bottom:1rem}
+@media(min-width:900px){.es-top{grid-template-columns:minmax(340px,420px) minmax(0,1fr)}.es-cal{position:sticky;top:5rem}}
+.es-top>.card,.es .card{margin-bottom:0}
+.es>div+div,.es>.card{margin-top:1rem}
+.es-cal .nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:.7rem}
+.es-cal .nav h3{margin:0;font:600 1.15rem var(--serif);text-transform:capitalize}
+.es-ib{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink2);cursor:pointer;transition:background .15s}
+.es-ib:hover{background:var(--pri2)}
+.es-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px 2px;text-align:center}
+.es-grid .dw{padding:.3rem 0;color:var(--mut);font:600 .68rem var(--sans);text-transform:uppercase;letter-spacing:.05em}
+.es-d{display:grid;place-items:center;height:50px;padding:0;border:0;background:none;font:500 .95rem var(--sans);color:#a3adc2;cursor:default}
+.es-d>span{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;transition:background .15s,color .15s}
+.es-d.dom{color:var(--ink);font-weight:700;cursor:pointer}
+.es-d.dom:hover>span{background:var(--pri2)}
+.es-d.tem>span{box-shadow:inset 0 0 0 2px var(--gold)}
+.es-d.sel>span,.es-d.sel:hover>span{background:var(--ink2);color:#fff;box-shadow:inset 0 0 0 2px var(--ink2)}
+.es-d.hoje>span{position:relative}
+.es-d.hoje>span::after{content:"";position:absolute;bottom:5px;width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7}
+.es-leg{display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin-top:.9rem;color:var(--mut);font:500 .8rem var(--sans)}
+.es-leg span{display:inline-flex;align-items:center;gap:.4rem}
+.es-leg i{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #c5cfe3}
+.es-leg i.r{border:2px solid var(--gold)}.es-leg i.f{background:var(--ink2);border-color:var(--ink2)}
+.es-card{padding:1.25rem}
+.es-title{display:flex;gap:.8rem;align-items:flex-start;margin-bottom:1rem}
+.es-title h3{margin:0;font:600 1.25rem/1.25 var(--serif)}
+.es-title small{display:flex;align-items:center;gap:.4rem;margin-top:.25rem;color:var(--mut);font:500 .85rem var(--sans)}
+.es-ico{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--pri2);color:var(--ink2);flex:none}
+.es-cls{border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem;margin-bottom:.8rem;background:#fcfdff}
+.es-ch2{display:flex;align-items:center;gap:.7rem;margin-bottom:.6rem}
+.es-ch2 h4{margin:0}
+.es-pill{margin-left:auto;padding:.2rem .7rem;border-radius:999px;background:var(--gold);color:#14213d;font:700 .78rem var(--sans);white-space:nowrap}
+.es-cls ul{list-style:none;margin:0;padding:0;display:grid;gap:.35rem}
+.es-cls li{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.55rem .75rem;border-radius:9px;background:#fff;border:1px solid var(--line)}
+.es-k{color:var(--mut);font:600 .8rem var(--sans)}
+.es-obs{display:flex;gap:.45rem;margin:.6rem 0 0;color:var(--mut);font-size:.88rem}
+.es-empty{display:grid;justify-items:center;gap:.4rem;text-align:center;padding:2rem 1rem;color:var(--mut)}
+.es-empty b{color:var(--ink)}
+.es-share{border-top:1px dashed var(--line);margin-top:1rem;padding-top:1rem}
+.es-txt{white-space:pre-wrap;word-break:break-word;margin:0 0 .8rem;padding:.9rem 1rem;background:#f6f8fc;border:1px solid var(--line);border-radius:12px;font:400 .9rem/1.55 var(--sans);max-height:320px;overflow:auto}
+.es .b,.es-ch .b{min-height:44px}
+.b.wa{background:#1d9d55;border-color:#1d9d55;color:#fff}.b.wa:hover{background:#178246;border-color:#178246}
+.es-fx{display:grid;gap:.9rem;grid-template-columns:1fr}
+@media(min-width:700px){.es-fx{grid-template-columns:2fr 1fr 1fr}}
+.es-f{display:grid;gap:.3rem;min-width:0}
+.es-f>span{color:var(--mut);font:600 .78rem var(--sans)}
+.es-f select,.es-f input{width:100%;height:44px}
+.es-f textarea{width:100%;min-height:72px;padding:.6rem .8rem;border:1px solid var(--line);border-radius:10px;font:inherit;resize:vertical}
+.es-lock{display:flex;align-items:center;gap:.5rem;height:44px;padding:0 .8rem;border:1px dashed #c5cfe3;border-radius:10px;background:#f3f5fa;color:var(--mut);font-weight:600}
+.es-sec{border:1px solid var(--line);border-radius:12px;padding:1rem;margin-top:1rem;background:#fcfdff}
+.es-chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.9rem}
+.es-cb{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding:0 1rem;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink2);font:600 .9rem var(--sans);cursor:pointer;transition:background .15s,color .15s}
+.es-cb[aria-pressed=true]{background:var(--ink2);border-color:var(--ink2);color:#fff}
+.es-cb[aria-pressed=true] .ic{color:var(--gold2)}
+.es-tops{display:grid;gap:.7rem;grid-template-columns:1fr;margin:.9rem 0}
+@media(min-width:700px){.es-tops{grid-template-columns:repeat(3,1fr)}}
+.es-two{display:grid;gap:.9rem;grid-template-columns:1fr}
+@media(min-width:700px){.es-two{grid-template-columns:1fr 1fr}}
+.es-act{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.1rem}
+.es-mg{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.es-m{padding:1rem 1.1rem}
+.es-m .top{display:flex;align-items:center;gap:.7rem;margin-bottom:.8rem}
+.es-rk{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--pri2);color:var(--ink2);font:700 .85rem var(--sans);flex:none}
+.es-m.top1 .es-rk{background:var(--gold);color:#14213d}
+.es-m .nm b{display:block}.es-m .nm small{color:var(--mut)}
+.es-pc{margin-left:auto;font:600 1.05rem var(--serif);color:var(--ink2)}
+.es-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;text-align:center}
+.es-nums div{padding:.5rem .2rem;border-radius:10px;background:#f3f5fa}
+.es-nums b{display:block;font:600 1.4rem/1.1 var(--serif)}
+.es-nums span{font:600 .64rem var(--sans);text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.es-nums .ok{background:var(--okb)}.es-nums .ok b{color:var(--ok)}
+.es-nums .no{background:var(--badb)}.es-nums .no b{color:var(--bad)}
+.es-bar{height:6px;border-radius:99px;background:#e9edf5;margin-top:.8rem;overflow:hidden}
+.es-bar i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.es-lr{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;padding:.6rem 0;border-top:1px solid var(--line)}
+.es-lr small{display:block;color:var(--mut)}
+.es-ld{margin:1.1rem 0 .1rem;color:var(--mut);font:600 .8rem var(--sans);text-transform:uppercase;letter-spacing:.06em}
+.es-ld+.es-lr{border-top:0}
+.es .tg button,.es-ch .tg button{min-height:40px;min-width:92px}
+.es-ch .es-lr:first-of-type{border-top:0}
 </style>
 </head>
 <body>
@@ -502,7 +595,7 @@ const fd = d => d.split('-').reverse().join('/');
 const p2 = n => String(n).padStart(2, '0');
 const ymd = d => `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
 const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-const ROLES = {pastor:'Superintendente / Pastor', prof:'Professor / Professora', sec:'Secretário / Secretária', tes:'Tesoureiro / Tesoureira'};
+const ROLES = {pastor:'Superintendente / Pastor', prof:'Professor / Professora', sec:'Secretário / Secretária', tes:'Tesoureiro / Tesoureira', esc:'Ver escalas'};
 const SQL_PIX = `alter table public.class_sundays add column if not exists oferta_pix numeric(12,2) not null default 0;\nalter table public.class_sundays add column if not exists oferta_obs text;\nnotify pgrst, 'reload schema';`;
 const SENHA_TES = 'EBDTESOURARIA';
 const SENHA_PASTOR = 'Superintendencia'; // senha do Superintendente / Pastor (troque aqui quando quiser)
@@ -588,8 +681,8 @@ function money(v){const n=parseFloat(String(v).replace(/[^\d,.-]/g,'').replace(/
 document.addEventListener('click', async e => {
   const t=e.target.closest('[data-a]');if(!t)return;
   const a=t.dataset.a,id=t.dataset.id;
-  if(a==='role'){if(id==='pastor'&&!S.pastorOk){S.pwFor='pastor';S.askPw=true;render();setTimeout(()=>{const i=$('#pw');if(i)i.focus()},50)}else if(id==='tes'){if(S.tesOk){S.role='tes';S.view='fin';render()}else{S.pwFor='tes';S.askPw=true;render();setTimeout(()=>{const i=$('#pw');if(i)i.focus()},50)}}else{S.role=id;if(id!=='pastor')localStorage.setItem('ebd_role',id);S.view='painel';render()}}
-  else if(a==='troca'){localStorage.removeItem('ebd_role');S.role=null;S.tesOk=false;S.pastorOk=false;S.askPw=false;S.finForm=null;S.finTab=null;S.keep={};render()}
+  if(a==='role'){if(id==='pastor'&&!S.pastorOk){S.pwFor='pastor';S.askPw=true;render();setTimeout(()=>{const i=$('#pw');if(i)i.focus()},50)}else if(id==='tes'){if(S.tesOk){S.role='tes';S.view='fin';render()}else{S.pwFor='tes';S.askPw=true;render();setTimeout(()=>{const i=$('#pw');if(i)i.focus()},50)}}else{S.role=id;if(id!=='pastor'&&id!=='esc')localStorage.setItem('ebd_role',id);if(id==='esc'){S.esc.mode=null;S.esc.draft=null;loadEsc()}S.view='painel';render()}}
+  else if(a==='troca'){localStorage.removeItem('ebd_role');S.role=null;S.esc.mode=null;S.esc.draft=null;S.tesOk=false;S.pastorOk=false;S.askPw=false;S.finForm=null;S.finTab=null;S.keep={};render()}
   else if(a==='pwOk'){tryPw()}
   else if(a==='pwBack'){S.askPw=false;render()}
   else if(a==='finForm'&&can.fin()){S.finForm=S.finForm===id?null:id;S.keep={};render();setTimeout(()=>{const i=$('#fvalor');if(i)i.focus()},50)}
@@ -647,11 +740,11 @@ const SB={open:false,rf:null,col:(()=>{try{return localStorage.getItem('ebd_sb')
 const sbNarrow=()=>matchMedia('(max-width:1023px)').matches;
 const HB=()=>`<button class="b sec sm hbtn noprint" data-sb="open" aria-label="Abrir menu" aria-controls="sb" aria-expanded="${SB.open}">${I('menu',20)}</button>`;
 function sidebar(){
-  const tes=S.role==='tes', c=S.cls.find(x=>x.id==S.cid);
+  const tes=S.role==='tes', esc=S.role==='esc', c=S.cls.find(x=>x.id==S.cid);
   const it=(a,id,l,ic,on,cl='')=>`<button class="sb-i${on?' on':''}${cl}" data-a="${a}" data-id="${id}" title="${l}"${on?' aria-current="page"':''}>${I(ic,18)}<span class="sb-l">${l}</span></button>`;
   const pr=(a,id,l,ic,on)=>`<button class="sb-i${on?' sel':''}" data-a="${a}" data-id="${id}" title="${l}" aria-pressed="${!!on}">${I(ic,18)}<span class="sb-l">${l}</span></button>`;
   let nav;
-  if(tes){
+  if(esc){nav=escNav()}else if(tes){
     nav=it('go','fin','Tesouraria','wallet',true)+'<div class="sb-sec">Movimentações</div>'+pr('finForm','ent','Registrar entrada','plus',S.finForm==='ent')+pr('finForm','sai','Registrar saída','minus',S.finForm==='sai')+pr('finTab','ext','Extrato','receipt',S.finTab==='ext')+pr('finTab','not','Anotações','sticky-note',S.finTab==='not');
   }else{
     const n=[['painel','Painel','layout-dashboard'],['classe','Classe','clipboard-check'],['hist','Histórico','history']];
@@ -659,7 +752,7 @@ function sidebar(){
     if(can.classes())n.push(['classes','Classes','layers']);
     nav=n.map(([v,l,i])=>it('go',v,l,i,S.view===v)).join('');
   }
-  const ctx=`<div class="sb-ctx"><div><small>Função</small><span class="v">${E(ROLES[S.role]||'')}</span></div>${tes?'':`<div><small>Classe selecionada</small><span class="v">${c?ico(c)+'<span>'+E(c.nome)+'</span>':'—'}</span></div><div><small>Domingo ativo</small><span class="v">${fd(S.date)}${semAula(S.date)?'<span class="sb-tag">Sem aula</span>':''}</span></div>`}</div>`;
+  const ctx=`<div class="sb-ctx"><div><small>Função</small><span class="v">${E(ROLES[S.role]||'')}</span></div>${tes||esc?'':`<div><small>Classe selecionada</small><span class="v">${c?ico(c)+'<span>'+E(c.nome)+'</span>':'—'}</span></div><div><small>Domingo ativo</small><span class="v">${fd(S.date)}${semAula(S.date)?'<span class="sb-tag">Sem aula</span>':''}</span></div>`}</div>`;
   const lbl=SB.col?'Expandir menu':'Recolher menu';
   return `<aside class="sb noprint" id="sb" aria-label="Menu lateral"><div class="sb-top"><div class="sb-brand">${LOGO}<b>${NOME_EBD}</b></div><button class="sb-x" data-sb="close" aria-label="Fechar menu">${I('x',20)}</button></div>${ctx}<div class="sb-nav" role="navigation" aria-label="Seções">${nav}</div><div class="sb-foot"><button class="sb-i sb-col" data-sb="collapse" title="${lbl}" aria-label="${lbl}" aria-expanded="${!SB.col}">${I('chevron-right',18,'sb-chev')}<span class="sb-l">${lbl}</span></button><button class="sb-i inst" data-sb="install" title="Baixar o app">${I('download',18)}<span class="sb-l">Baixar o app</span></button><button class="sb-i" data-a="troca" title="Trocar função">${I('repeat',18)}<span class="sb-l">Trocar função</span></button></div></aside>`;
 }
@@ -730,7 +823,7 @@ async function pwaInstall(){
 })();
 
 /* ---------- telas ---------- */
-function roleScreen(){const R=[['pastor','church','Superintendente / Pastor','Acesso completo e relatórios'],['prof','book-open','Professor / Professora','Alunos e registros das classes'],['sec','clipboard-list','Secretário / Secretária','Conferência e relatórios'],['tes','wallet','Tesouraria','Saldo, entradas, saídas e extrato']];
+function roleScreen(){const R=[['pastor','church','Superintendente / Pastor','Acesso completo e relatórios'],['prof','book-open','Professor / Professora','Alunos e registros das classes'],['sec','clipboard-list','Secretário / Secretária','Conferência e relatórios'],['tes','wallet','Tesouraria','Saldo, entradas, saídas e extrato'],['esc','calendar-days','Ver escalas','Escalas dos domingos, sem senha']];
 return `<div class="hero"><div class="heroin">${LOGO}<h1>${NOME_EBD}</h1><p>Classes, presenças e ofertas, tudo em um só lugar.</p><div class="roles">
 ${R.map(([id,ic,t,d])=>`<button data-a="role" data-id="${id}"><i class="rb">${I(ic,22)}</i><span><b>${t}</b><small>${d}</small></span>${I('chevron-right',18,'go')}</button>`).join('\n')}</div><p style="margin:1.2rem 0 0"><button class="b sec inst" data-sb="install">${I('download',16)} Baixar o app</button></p></div></div>`}
 
@@ -776,7 +869,7 @@ function classe(){
   const pixNote=(S.pixOk&&S.obsOk)?'':`<div class="fld"><span class="mut">${S.pixOk||S.obsOk?'Falta ativar um campo no banco de dados.':'Estes campos ainda não foram ativados no banco de dados.'} Copie o código, cole no SQL Editor do Supabase e clique em Run (só uma vez).</span><button class="b sec sm" data-a="copySqlPix">${I('copy',14)} Copiar código</button><details><summary class="mut">Ver código</summary><pre class="sql">${E(SQL_PIX)}</pre></details></div>`;
   const pixc=`<div class="card"><h3>${I('receipt',17)} Pix e observação</h3>${S.pixOk?`<label class="fld"><span class="mut">Valor recebido no Pix (somado ao total)</span><input data-a="pix" inputmode="decimal" value="${cur2(pixV)}" onfocus="this.select()"></label>`:''}${S.obsOk?`<label class="fld"><span class="mut">Observação</span><input data-a="ofobs" type="text" maxlength="200" value="${E(obsV)}" placeholder="Ex.: Pix do irmão João"></label>`:''}${pixNote}</div>`;
   return `<h2>${ico(c)} ${E(c.nome)} — ${fd(S.date)}</h2><div class="grid stats">${[['Matriculados',q?g.mat:cur],['Presentes',g.pres],['Faltas',g.falt],['Bíblias',g.bib],['Revistas',g.rev],['Visitantes',g.vis]].map(([l,v])=>statCard(l,v)).join('')}</div>${cad}
-  <div class="split"><div class="col">${sem?semBtn():body}</div><aside class="side">${visit}${ofe}${pixc}</aside></div>${ger}`;
+  <div class="split"><div class="col">${sem?semBtn():body}</div><aside class="side">${escChamada(c)}${visit}${ofe}${pixc}</aside></div>${ger}`;
 }
 
 function tabela(d){
@@ -826,6 +919,7 @@ function render(){
   if(S.role==='tes'&&!S.tesOk)S.role=null;
   if(S.role==='pastor'&&!S.pastorOk)S.role=null;
   pwaUi();if(!S.role){SB.open=false;sbApply();app.innerHTML=S.askPw?pwScreen():roleScreen();return}
+  if(S.role==='esc'){const y0=scrollY;app.innerHTML=shell(cabEsc(),'<main>'+escalas()+'</main>');sbApply();scrollTo(0,y0);return}
   if(S.role==='tes')S.view='fin';else if(S.view==='fin')S.view='painel';
   if(['geral','per'].includes(S.view)&&!can.geral()||S.view==='classes'&&!can.classes())S.view='painel';
   if(S.err){app.innerHTML=shell(cabecalho(),`<main><div class="card empty"><h3>Sem conexão com o banco</h3><p>${E(S.err)}</p><button class="b" onclick="load()">${I('rotate-cw',16)} Tentar de novo</button></div></main>`);sbApply();return}
@@ -914,6 +1008,262 @@ function fin(){
   <div class="fbtns"><button class="b ${S.finTab==='ext'?'':'sec'}" data-a="finTab" data-id="ext">${I('receipt',17)} Extrato</button><button class="b ${S.finTab==='not'?'':'sec'}" data-a="finTab" data-id="not">${I('sticky-note',17)} Anotações</button></div></div></div>${form}${tab}`;
 }
 
+/* ---------- escalas ---------- */
+Object.assign(IC,{
+'calendar-days':'<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/>',
+'chevron-left':'<path d="m15 18-6-6 6-6"/>',
+'trophy':'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+'message-circle':'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+'save':'<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/>'
+});
+const SQL_ESC = `create table if not exists public.escalas (
+  data date primary key,
+  horario text not null default '09:00',
+  culto text not null default 'Escola Bíblica',
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+create table if not exists public.escala_classes (
+  data date not null references public.escalas(data) on delete cascade,
+  classe text not null,
+  licao int,
+  profs text[] not null default '{}',
+  topicos jsonb not null default '{}',
+  obs text,
+  primary key (data, classe)
+);
+create table if not exists public.escala_presenca (
+  data date not null,
+  pessoa text not null,
+  cumpriu boolean,
+  updated_at timestamptz default now(),
+  primary key (data, pessoa)
+);
+alter table public.escalas enable row level security;
+alter table public.escala_classes enable row level security;
+alter table public.escala_presenca enable row level security;
+drop policy if exists p_esc1 on public.escalas;
+create policy p_esc1 on public.escalas for all to anon using (true) with check (true);
+drop policy if exists p_esc2 on public.escala_classes;
+create policy p_esc2 on public.escala_classes for all to anon using (true) with check (true);
+drop policy if exists p_esc3 on public.escala_presenca;
+create policy p_esc3 on public.escala_presenca for all to anon using (true) with check (true);
+do $$ begin
+  alter publication supabase_realtime add table public.escalas, public.escala_classes, public.escala_presenca;
+exception when others then null;
+end $$;
+notify pgrst, 'reload schema';`;
+const ESC_CLS=[
+  {k:'jovens',nome:'Classe dos Jovens',ic:'zap',emo:'🧑',profs:['Professor Carlos','Professor Nelson']},
+  {k:'adultos',nome:'Classe dos Adultos',ic:'users',emo:'👥',profs:['Pastor Edson','Evangelista Alex','Diácono Denson']}
+];
+const ESC_LICOES=13, ESC_CULTO='Escola Bíblica';
+S.esc={mode:null,mes:ymd(new Date()).slice(0,7),dia:null,rows:[],cls:[],pres:[],err:null,draft:null,all:false};
+let tE;
+
+const escLong=d=>{const [y,m,dd]=d.split('-');return `${+dd} de ${MESES[+m-1]} de ${y}`};
+const escByDay=d=>S.esc.rows.find(x=>x.data===d);
+const escCls=(d,k)=>S.esc.cls.find(x=>x.data===d&&x.classe===k);
+const escPr=(d,p)=>S.esc.pres.find(x=>x.data===d&&x.pessoa===p);
+const escPessoas=x=>{const s=new Set(x?.profs||[]);Object.values(x?.topicos||{}).forEach(v=>v&&s.add(v));return [...s]};
+const escTops=x=>{const t=x?.topicos||{};return [t[1]||'',t[2]||'',t[3]||'']};
+function escDomingos(){const a=[],d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-d.getDay()-56);for(let i=0;i<70;i++){a.push(ymd(d));d.setDate(d.getDate()+7)}return a}
+function escInit(){const hoje=ymd(new Date()),ds=S.esc.rows.map(r=>r.data).sort();const nx=ds.find(d=>d>=hoje)||ds[ds.length-1]||null;S.esc.dia=nx;S.esc.mes=(nx||hoje).slice(0,7)}
+
+async function loadEsc(){
+  if(!sb)return;
+  const [a,b,c]=await Promise.all([sb.from('escalas').select('*').order('data'),sb.from('escala_classes').select('*'),sb.from('escala_presenca').select('*')]);
+  const er=a.error||b.error||c.error;
+  if(er){S.esc.err=er.message}else{S.esc.err=null;S.esc.rows=a.data;S.esc.cls=b.data;S.esc.pres=c.data;if(S.esc.mode&&!S.esc.dia)escInit()}
+  if(S.role==='esc'||S.view==='classe')render();
+}
+function liveEsc(){try{const ch=sb.channel('ebdesc');['escalas','escala_classes','escala_presenca'].forEach(t=>ch.on('postgres_changes',{event:'*',schema:'public',table:t},()=>{clearTimeout(tE);tE=setTimeout(loadEsc,300)}));ch.subscribe()}catch(e){}}
+
+/* texto para copiar / WhatsApp (emojis só aqui, na mensagem) */
+function escTexto(d){
+  const r=escByDay(d);if(!r)return '';
+  const num=['1️⃣','2️⃣','3️⃣'];
+  let t=`📖 *ESCALA · ${NOME_EBD.toUpperCase()}*\n📅 *Domingo, ${escLong(d)}*\n🕘 ${r.horario} · ${r.culto}\n`;
+  ESC_CLS.forEach(c=>{
+    const x=escCls(d,c.k);if(!x)return;
+    t+=`\n${c.emo} *${c.nome.toUpperCase()}*\n`;
+    if(x.licao)t+=`📚 Lição ${x.licao}\n`;
+    const v=escTops(x);
+    if(v[0]&&v[0]===v[1]&&v[1]===v[2])t+=`🎤 Lição inteira: ${v[0]}\n`;
+    else v.forEach((p,i)=>{if(p)t+=`${num[i]} Tópico ${i+1}: ${p}\n`});
+    if(!v.some(Boolean)&&(x.profs||[]).length)t+=`👤 ${x.profs.join(' e ')}\n`;
+    if(x.obs)t+=`📝 Obs.: ${x.obs}\n`;
+  });
+  return t+`\n🙏 Deus abençoe a todos!`;
+}
+async function escCopy(txt){
+  try{await navigator.clipboard.writeText(txt);toast('Texto copiado!')}
+  catch(e){const a=document.createElement('textarea');a.value=txt;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Texto copiado!')}catch(_){toast('Não deu para copiar. Selecione o texto e copie manualmente.')}a.remove()}
+}
+
+/* ---------- telas ---------- */
+function cabEsc(){return `<header>${HB()}<div class="brand">${LOGO}<b>${NOME_EBD}</b></div><span id="st" class="noprint">Salvo</span><span class="mut role">Ver escalas</span>${S.esc.mode?`<button class="b sec sm noprint" data-a="escMode" data-id="" aria-label="Trocar perfil" title="Trocar perfil">${I('users',16)}<span class="hlbl">Trocar perfil</span></button>`:''}<button class="b sec sm noprint" data-a="troca" aria-label="Trocar função" title="Trocar função">${I('repeat',16)}<span class="hlbl">Trocar função</span></button></header>`}
+function escNav(){
+  const m=S.esc.mode,sup=m==='sup';
+  const it=(id,l,ic)=>`<button class="sb-i" data-a="escGo" data-id="${id}" title="${l}">${I(ic,18)}<span class="sb-l">${l}</span></button>`;
+  if(!m)return `<button class="sb-i on" data-a="escGo" data-id="top" title="Ver escalas" aria-current="page">${I('calendar-days',18)}<span class="sb-l">Ver escalas</span></button>`;
+  return `<div class="sb-sec">${sup?'Superintendente':'Professor'}</div>`+it('top','Calendário','calendar-days')+(sup?it('criar','Criar escala','plus'):'')+it('met','Métricas','trophy')+(sup?it('lanc','Participação','clipboard-check'):'');
+}
+function escPick(){
+  return `<div class="es-head"><h2><span class="ci">${I('calendar-days',20)}</span> Ver escalas</h2></div><p class="mut" style="margin-bottom:1rem">Escolha como você quer acessar as escalas.</p><div class="es-pick">
+  <button data-a="escMode" data-id="prof"><i class="big">${I('book-open',26)}</i><b>Professor</b><small>Ver o calendário, a escala de cada domingo, copiar ou compartilhar no WhatsApp e acompanhar as métricas.</small></button>
+  <button data-a="escMode" data-id="sup"><i class="big">${I('church',26)}</i><b>Superintendente</b><small>Tudo do professor, mais criar e editar escalas e lançar a participação de cada domingo.</small></button></div>`;
+}
+function escCal(){
+  const [y,m]=S.esc.mes.split('-').map(Number),nd=new Date(y,m,0).getDate(),off=new Date(y,m-1,1).getDay(),hoje=ymd(new Date());
+  let cells='<span></span>'.repeat(off);
+  for(let d=1;d<=nd;d++){
+    const id=`${y}-${p2(m)}-${p2(d)}`,dom=new Date(y,m-1,d).getDay()===0,tem=!!escByDay(id),sel=S.esc.dia===id;
+    const cl=`es-d${dom?' dom':''}${tem?' tem':''}${sel?' sel':''}${id===hoje?' hoje':''}`;
+    cells+=dom?`<button class="${cl}" data-a="escDia" data-id="${id}" aria-pressed="${sel}" aria-label="Domingo, ${d} de ${MESES[m-1]}, ${tem?'com escala':'sem escala'}"><span>${d}</span></button>`:`<span class="${cl}"><span>${d}</span></span>`;
+  }
+  return `<div class="card es-cal"><div class="nav"><button class="es-ib" data-a="escMes" data-id="-1" aria-label="Mês anterior">${I('chevron-left',20)}</button><h3>${MESES[m-1]} de ${y}</h3><button class="es-ib" data-a="escMes" data-id="1" aria-label="Próximo mês">${I('chevron-right',20)}</button></div>
+  <div class="es-grid">${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(x=>`<span class="dw">${x}</span>`).join('')}${cells}</div>
+  <div class="es-leg"><span><i class="r"></i>Com escala</span><span><i class="f"></i>Selecionado</span><span><i></i>Sem escala</span></div></div>`;
+}
+function escDiaCard(){
+  const d=S.esc.dia,sup=S.esc.mode==='sup';
+  if(!d)return `<div class="card es-card" id="es-dia"><div class="es-empty">${I('calendar-days',30)}<b>Selecione um domingo</b><span>Toque em um domingo do calendário para ver a escala.</span></div></div>`;
+  const r=escByDay(d),tit=`<div class="es-title"><span class="es-ico">${I('calendar-days',20)}</span><div><h3>Escala do dia ${escLong(d)}</h3>${r?`<small>${I('clipboard-list',14)} ${E(r.horario)} · ${E(r.culto)}</small>`:''}</div></div>`;
+  if(!r)return `<div class="card es-card" id="es-dia">${tit}<div class="es-empty"><b>Ainda não há escala para este domingo.</b>${sup?`<button class="b" data-a="escGo" data-id="criar">${I('plus',16)} Criar escala</button>`:''}</div></div>`;
+  const blocos=ESC_CLS.map(c=>{
+    const x=escCls(d,c.k);if(!x)return '';
+    const v=escTops(x),inteira=v[0]&&v[0]===v[1]&&v[1]===v[2];
+    let li=inteira?`<li><span class="es-k">Lição inteira</span><b>${E(v[0])}</b></li>`:v.map((p,i)=>p?`<li><span class="es-k">Tópico ${i+1}</span><b>${E(p)}</b></li>`:'').join('');
+    if(!li&&(x.profs||[]).length)li=`<li><span class="es-k">Professores</span><b>${E(x.profs.join(' e '))}</b></li>`;
+    return `<section class="es-cls"><div class="es-ch2"><span class="es-ico">${I(c.ic,20)}</span><h4>${c.nome}</h4>${x.licao?`<span class="es-pill">Lição ${x.licao}</span>`:''}</div>${li?`<ul>${li}</ul>`:''}${x.obs?`<p class="es-obs">${I('sticky-note',15)}<span>${E(x.obs)}</span></p>`:''}</section>`;
+  }).join('')||'<p class="mut">Escala sem classes preenchidas.</p>';
+  return `<div class="card es-card" id="es-dia">${tit}${blocos}<div class="es-share noprint"><h4>Copiar ou compartilhar</h4><pre class="es-txt">${E(escTexto(d))}</pre><div class="row"><button class="b sec" data-a="escCopy">${I('copy',16)} Copiar texto</button><button class="b wa" data-a="escWa">${I('message-circle',16)} Compartilhar no WhatsApp</button></div></div></div>`;
+}
+function escDraftFrom(d){
+  const r=escByDay(d),dr={data:d,horario:r?.horario||'09:00',cls:{}};
+  ESC_CLS.forEach(c=>{const x=escCls(d,c.k),v=escTops(x);dr.cls[c.k]={licao:x?.licao||'',profs:[...(x?.profs||[])],top:{1:v[0],2:v[1],3:v[2]},obs:x?.obs||''}});
+  return dr;
+}
+function escForm(){
+  const d=S.esc.dia,doms=[...new Set([...escDomingos(),...(d?[d]:[])])].sort();
+  let dr=null;if(d){if(!S.esc.draft||S.esc.draft.data!==d)S.esc.draft=escDraftFrom(d);dr=S.esc.draft}
+  const campos=`<div class="es-fx"><label class="es-f"><span>Dia (domingo)</span><select data-a="escData">${d?'':'<option value="" selected disabled>Escolha o domingo</option>'}${doms.map(x=>`<option value="${x}" ${x===d?'selected':''}>${escLong(x)}${escByDay(x)?' · com escala':''}</option>`).join('')}</select></label>
+  <label class="es-f"><span>Horário</span><input type="time" data-a="escHor" value="${dr?E(dr.horario):'09:00'}"></label>
+  <div class="es-f"><span>Culto</span><div class="es-lock">${I('lock',15)} ${ESC_CULTO}</div></div></div>`;
+  if(!dr)return `<div class="card es-card"><h3>${I('plus',17)} Criar escala</h3>${campos}</div>`;
+  const secs=ESC_CLS.map(c=>{
+    const x=dr.cls[c.k];
+    const sel=(n)=>`<label class="es-f"><span>Tópico ${n}</span><select data-a="escTop" data-c="${c.k}" data-n="${n}" ${x.profs.length?'':'disabled'}><option value="">—</option>${x.profs.map(p=>`<option ${x.top[n]===p?'selected':''}>${E(p)}</option>`).join('')}</select></label>`;
+    return `<section class="es-sec"><div class="es-ch2"><span class="es-ico">${I(c.ic,20)}</span><h4>${c.nome}</h4></div>
+    <div class="es-f"><span>Quem vai servir</span></div><div class="es-chips" style="margin-top:.4rem">${c.profs.map(p=>`<button class="es-cb" data-a="escProf" data-c="${c.k}" data-p="${E(p)}" aria-pressed="${x.profs.includes(p)}">${I('check',16)} ${E(p)}</button>`).join('')}</div>
+    <div class="es-two"><label class="es-f"><span>Lição (1 a ${ESC_LICOES})</span><select data-a="escLic" data-c="${c.k}"><option value="">—</option>${Array.from({length:ESC_LICOES},(_,i)=>`<option value="${i+1}" ${+x.licao===i+1?'selected':''}>Lição ${i+1}</option>`).join('')}</select></label>
+    <label class="es-f"><span>Lição inteira para</span><select data-a="escInt" data-c="${c.k}" ${x.profs.length?'':'disabled'}><option value="">Escolher…</option>${x.profs.map(p=>`<option>${E(p)}</option>`).join('')}</select></label></div>
+    <div class="es-tops">${sel(1)}${sel(2)}${sel(3)}</div>${x.profs.length?'':'<p class="mut" style="margin:0 0 .8rem;font-size:.85rem">Marque quem vai servir para distribuir os tópicos.</p>'}
+    <label class="es-f"><span>Observação</span><textarea data-a="escObs" data-c="${c.k}" placeholder="Opcional">${E(x.obs)}</textarea></label></section>`;
+  }).join('');
+  return `<div class="card es-card"><h3>${I('plus',17)} Criar escala</h3>${campos}${secs}<div class="es-act"><button class="b" data-a="escSave">${I('save',16)} Salvar escala</button>${escByDay(d)?`<button class="b sec" data-a="escDel" style="color:var(--bad)">${I('trash-2',16)} Excluir escala</button>`:''}</div></div>`;
+}
+function escStats(){
+  const l=[];
+  ESC_CLS.forEach(c=>c.profs.forEach(p=>{
+    let tot=0,ok=0,no=0,pen=0;
+    S.esc.cls.filter(x=>x.classe===c.k&&escPessoas(x).includes(p)).forEach(x=>{tot++;const v=escPr(x.data,p)?.cumpriu;if(v===true)ok++;else if(v===false)no++;else pen++});
+    l.push({p,c,tot,ok,no,pen});
+  }));
+  return l.sort((a,b)=>b.ok-a.ok||a.no-b.no||a.p.localeCompare(b.p));
+}
+function escMet(){
+  const l=escStats();
+  return `<div class="card es-card"><h3>${I('trophy',17)} Métricas das escalas</h3><p class="mut" style="margin-top:-.3rem">Escalas cumpridas e não cumpridas de cada irmão, em ordem de participação.</p><div class="es-mg">${l.map((s,i)=>{const dec=s.ok+s.no,pc=dec?Math.round(s.ok/dec*100):null;
+    return `<div class="card es-m${i===0&&s.ok>0?' top1':''}"><div class="top"><span class="es-rk">${i+1}</span><div class="nm"><b>${E(s.p)}</b><small>${s.c.nome}</small></div><span class="es-pc">${pc===null?'—':pc+'%'}</span></div><div class="es-nums"><div class="ok"><b>${s.ok}</b><span>Cumpridas</span></div><div class="no"><b>${s.no}</b><span>Não cumpridas</span></div><div><b>${s.pen}</b><span>A lançar</span></div></div><div class="es-bar" aria-hidden="true"><i style="width:${dec?pc:0}%"></i></div></div>`}).join('')}</div></div>`;
+}
+function escLanc(){
+  const rows=[...S.esc.rows].sort((a,b)=>b.data.localeCompare(a.data)),show=S.esc.all?rows:rows.slice(0,8);
+  const body=show.map(r=>{
+    const lin=ESC_CLS.map(c=>{const x=escCls(r.data,c.k);return x?escPessoas(x).map(p=>{const v=escPr(r.data,p)?.cumpriu;return `<div class="es-lr"><span><b>${E(p)}</b><small>${c.nome}</small></span><div class="tg"><button class="${v===true?'y':''}" data-a="escPres" data-d="${r.data}" data-p="${E(p)}" data-v="1">Participou</button><button class="${v===false?'nn':''}" data-a="escPres" data-d="${r.data}" data-p="${E(p)}" data-v="0">Não cumpriu</button></div></div>`}).join(''):''}).join('');
+    return `<div class="es-ld">Domingo, ${escLong(r.data)}</div>${lin||'<p class="mut">Sem pessoas escaladas.</p>'}`;
+  }).join('');
+  return `<div class="card es-card"><h3>${I('clipboard-check',17)} Participação por domingo</h3><p class="mut" style="margin-top:-.3rem">Atualiza sozinha pela chamada: se um professor escalado for marcado como “Faltou”, a escala dele fica como não cumprida.</p>${body||'<p class="mut">Nenhuma escala criada ainda.</p>'}${rows.length>8?`<p style="margin:1rem 0 0"><button class="b sec" data-a="escAll">${S.esc.all?'Mostrar só os mais recentes':'Mostrar todos os domingos ('+rows.length+')'}</button></p>`:''}</div>`;
+}
+function escalas(){
+  const sql=S.esc.err?`<div class="card"><h3>Falta ativar as escalas no banco de dados</h3><p class="mut">Faça isso uma única vez: abra o Supabase, vá em <b>SQL Editor</b>, cole o código abaixo e clique em <b>Run</b>. Depois recarregue esta página.</p><p><button class="b" data-a="escSql">${I('copy',16)} Copiar código</button></p><pre class="sql">${E(SQL_ESC)}</pre><p class="mut" style="font-size:.8rem">Detalhe técnico: ${E(S.esc.err)}</p></div>`:'';
+  if(!S.esc.mode)return `<div class="es">${sql}${escPick()}</div>`;
+  const sup=S.esc.mode==='sup';
+  return `<div class="es"><div class="es-head"><h2><span class="ci">${I('calendar-days',20)}</span> Escalas</h2><span class="es-chip">${I(sup?'church':'book-open',14)} ${sup?'Superintendente':'Professor'}</span></div>${sql}
+  <div class="es-top" id="es-top">${escCal()}${escDiaCard()}</div>${sup?`<div id="es-criar">${escForm()}</div>`:''}<div id="es-met">${escMet()}</div>${sup?`<div id="es-lanc">${escLanc()}</div>`:''}</div>`;
+}
+/* chamada: professores escalados aparecem na tela da classe */
+function escChamada(c){
+  const t=String(c.nome||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const k=t.includes('jov')?'jovens':t.includes('adult')?'adultos':null;if(!k)return '';
+  const x=escCls(S.date,k),ps=x?escPessoas(x):[];if(!ps.length)return '';
+  return `<div class="card noprint es-ch"><h3>${I('clipboard-check',17)} Professores escalados</h3>${ps.map(p=>{const v=escPr(S.date,p)?.cumpriu;return `<div class="es-lr"><b>${E(p)}</b><div class="tg"><button class="${v===true?'y':''}" data-a="escPres" data-d="${S.date}" data-p="${E(p)}" data-v="1">Presente</button><button class="${v===false?'nn':''}" data-a="escPres" data-d="${S.date}" data-p="${E(p)}" data-v="0">Faltou</button></div></div>`}).join('')}<p class="mut" style="font-size:.8rem;margin:.6rem 0 0">Marcar “Faltou” registra a escala como não cumprida.</p></div>`;
+}
+
+/* ---------- ações ---------- */
+async function escPres(d,p,v){
+  const cur=escPr(d,p)?.cumpriu,row={data:d,pessoa:p,cumpriu:cur===v?null:v,updated_at:new Date().toISOString()};
+  const i=S.esc.pres.findIndex(x=>x.data===d&&x.pessoa===p);if(i>=0)S.esc.pres[i]=row;else S.esc.pres.push(row);
+  render();
+  await save(sb.from('escala_presenca').upsert(row,{onConflict:'data,pessoa'}));
+}
+async function escSave(){
+  const dr=S.esc.draft,d=dr?.data;if(!d||S.busy)return;
+  const it=ESC_CLS.map(c=>({c,x:dr.cls[c.k]})).filter(({x})=>x.profs.length||x.licao||x.obs.trim()||[1,2,3].some(n=>x.top[n]));
+  if(!it.length){toast('Preencha ao menos uma classe antes de salvar.');return}
+  S.busy=true;st('Salvando…');
+  try{
+    let e=(await sb.from('escalas').upsert({data:d,horario:dr.horario||'09:00',culto:ESC_CULTO,updated_at:new Date().toISOString()},{onConflict:'data'})).error;
+    if(!e){
+      const rows=it.map(({c,x})=>({data:d,classe:c.k,licao:x.licao?+x.licao:null,profs:x.profs,topicos:Object.fromEntries([1,2,3].filter(n=>x.top[n]).map(n=>[n,x.top[n]])),obs:x.obs.trim()||null}));
+      e=(await sb.from('escala_classes').upsert(rows,{onConflict:'data,classe'})).error;
+      const fora=ESC_CLS.map(c=>c.k).filter(k=>!it.some(i=>i.c.k===k));
+      if(!e&&fora.length)e=(await sb.from('escala_classes').delete().eq('data',d).in('classe',fora)).error;
+    }
+    if(e){st('Erro ao salvar — tente de novo',true);toast('Não foi possível salvar: '+e.message)}
+    else{st('Salvo');toast('Escala salva!');S.esc.draft=null;await loadEsc()}
+  }finally{S.busy=false}
+}
+async function escDel(){
+  const d=S.esc.dia;if(!d||!escByDay(d)||!confirm('Excluir a escala do dia '+escLong(d)+'? Isso não pode ser desfeito.'))return;
+  st('Salvando…');
+  const e=(await sb.from('escalas').delete().eq('data',d)).error||(await sb.from('escala_presenca').delete().eq('data',d)).error;
+  if(e){st('Erro ao salvar — tente de novo',true);toast('Não foi possível excluir: '+e.message)}
+  else{st('Salvo');toast('Escala excluída.');S.esc.draft=null;await loadEsc()}
+}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-a]');if(!t)return;
+  const a=t.dataset.a;if(!a.startsWith('esc'))return;
+  const id=t.dataset.id,dr=S.esc.draft;
+  if(a==='escMode'){S.esc.mode=id||null;S.esc.draft=null;if(id)escInit();render();scrollTo(0,0)}
+  else if(a==='escMes'){const [y,m]=S.esc.mes.split('-').map(Number),n=new Date(y,m-1+(+id),1);S.esc.mes=`${n.getFullYear()}-${p2(n.getMonth()+1)}`;render()}
+  else if(a==='escDia'){S.esc.dia=id;S.esc.draft=null;render();if(!matchMedia('(min-width:900px)').matches)setTimeout(()=>{const x=document.getElementById('es-dia');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},30)}
+  else if(a==='escGo'){const x=document.getElementById('es-'+id);if(x)x.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(a==='escCopy'){escCopy(escTexto(S.esc.dia))}
+  else if(a==='escWa'){window.open('https://wa.me/?text='+encodeURIComponent(escTexto(S.esc.dia)),'_blank','noopener')}
+  else if(a==='escSql'){escCopy(SQL_ESC)}
+  else if(a==='escAll'){S.esc.all=!S.esc.all;render()}
+  else if(a==='escProf'&&dr){const c=ESC_CLS.find(x=>x.k===t.dataset.c),x=dr.cls[c.k],p=t.dataset.p;if(x.profs.includes(p)){x.profs=x.profs.filter(q=>q!==p);[1,2,3].forEach(n=>{if(x.top[n]===p)x.top[n]=''})}else x.profs=c.profs.filter(q=>x.profs.includes(q)||q===p);render()}
+  else if(a==='escPres'){await escPres(t.dataset.d,t.dataset.p,t.dataset.v==='1')}
+  else if(a==='escSave'){await escSave()}
+  else if(a==='escDel'){await escDel()}
+});
+document.addEventListener('change',e=>{
+  const t=e.target,a=t.dataset&&t.dataset.a;if(!a||!a.startsWith('esc'))return;
+  const dr=S.esc.draft,x=dr&&dr.cls[t.dataset.c];
+  if(a==='escData'){S.esc.dia=t.value;S.esc.mes=t.value.slice(0,7);S.esc.draft=null;render()}
+  else if(a==='escHor'&&dr){dr.horario=t.value}
+  else if(a==='escLic'&&x){x.licao=t.value;render()}
+  else if(a==='escTop'&&x){x.top[t.dataset.n]=t.value;render()}
+  else if(a==='escInt'&&x&&t.value){[1,2,3].forEach(n=>x.top[n]=t.value);render()}
+});
+document.addEventListener('input',e=>{
+  const t=e.target,a=t.dataset&&t.dataset.a,dr=S.esc.draft;if(!dr)return;
+  if(a==='escObs')dr.cls[t.dataset.c].obs=t.value;
+  else if(a==='escHor')dr.horario=t.value;
+});
+
 /* ---------- início ---------- */
 function boot(){
 if(typeof supabase==='undefined'){app.innerHTML='<main><div class="card"><h2>Não foi possível carregar a biblioteca do banco</h2><p>Verifique a internet e recarregue a página.</p></div></main>';return}
@@ -921,7 +1271,7 @@ if(SB_URL.startsWith('COLE')){
   app.innerHTML='<main><div class="card"><h2>Falta configurar o banco</h2><p>Abra este arquivo e preencha <b>SB_URL</b> e <b>SB_KEY</b> no começo do script com os dados do seu projeto Supabase.</p></div></main>';
 }else{
   sb=supabase.createClient(SB_URL,SB_KEY);
-  render();load();live();loadFin();
+  render();load();live();loadFin();loadEsc();liveEsc();
 }
 }
 addEventListener('load',boot);
