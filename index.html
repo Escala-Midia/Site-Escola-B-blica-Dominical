@@ -1074,4 +1074,586 @@ function classe(){
   const ofe=`<div class="card"><h3>${I('coins',17)} Oferta do domingo</h3><label class="fld"><span class="mut">Dinheiro</span><input data-a="oferta" inputmode="decimal" value="${cur2(cashV)}" onfocus="this.select()"></label><div class="oftot"><span>Total da oferta</span><b>${BRL(totV)}</b></div></div>`;
   const pixNote=(S.pixOk&&S.obsOk)?'':`<div class="fld"><span class="mut">${S.pixOk||S.obsOk?'Falta ativar um campo no banco de dados.':'Estes campos ainda não foram ativados no banco de dados.'} Copie o código, cole no SQL Editor do Supabase e clique em Run (só uma vez).</span><button class="b sec sm" data-a="copySqlPix">${I('copy',14)} Copiar código</button><details><summary class="mut">Ver código</summary><pre class="sql">${E(SQL_PIX)}</pre></details></div>`;
   const pixc=`<div class="card"><h3>${I('receipt',17)} Pix e observação</h3>${S.pixOk?`<label class="fld"><span class="mut">Valor recebido no Pix (somado ao total)</span><input data-a="pix" inputmode="decimal" value="${cur2(pixV)}" onfocus="this.select()"></label>`:''}${S.obsOk?`<label class="fld"><span class="mut">Observação</span><input data-a="ofobs" type="text" maxlength="200" value="${E(obsV)}" placeholder="Ex.: Pix do irmão João"></label>`:''}${pixNote}</div>`;
-  return `<h2>${ico(c)} ${E(c.nome)} — ${fd(S.date)}</h2><div class="grid stats">${[['Matriculados',q?g.mat:cur],['Presentes',g.pres],['Faltas',g.falt],['Bíblias',g.bib],['Revistas',g.rev],['Visitantes',g.vis]].map(([l,v])=
+  return `<h2>${ico(c)} ${E(c.nome)} — ${fd(S.date)}</h2><div class="grid stats">${[['Matriculados',q?g.mat:cur],['Presentes',g.pres],['Faltas',g.falt],['Bíblias',g.bib],['Revistas',g.rev],['Visitantes',g.vis]].map(([l,v])=>statCard(l,v)).join('')}</div>${cad}
+  <div class="split"><div class="col">${sem?semBtn():body}</div><aside class="side">${escChamada(c)}${visit}${ofe}${pixc}</aside></div>${ger}`;
+}
+
+function tabela(d){
+  const cs=leaves(), ag=cs.map(c=>agg(d,c));
+  const rows=[['Matriculados','mat'],['Presentes','pres'],['Faltas','falt'],['Bíblias','bib'],['Revistas','rev'],['Visitantes','vis'],['Ofertas','of'],...(S.pixOk?[['  incluindo Pix','pix']]:[])];
+  return `<div class="tw"><table><tr><th>Informação</th>${cs.map(c=>`<th class="n">${E(c.nome)}</th>`).join('')}<th class="n">Total</th></tr>${rows.map(([l,k])=>{const f=(k=='of'||k=='pix')?BRL:x=>x;return `<tr><td>${l}</td>${ag.map(a=>`<td class="n">${f(a[k])}</td>`).join('')}<td class="n"><b>${f(sum(ag,k))}</b></td></tr>`}).join('')}</table></div>`;
+}
+function confOf(){
+  if(!can.geral()||semAula(S.date))return '';
+  const hd=`<h3>${I('coins',17)} Pix e observações da oferta</h3>`;
+  if(!S.pixOk&&!S.obsOk)return `<div class="card noprint">${hd}<p class="mut">Este recurso ainda não foi ativado no banco de dados.</p><p><button class="b sec sm" data-a="copySqlPix">${I('copy',14)} Copiar código para o Supabase</button></p></div>`;
+  const cur=v=>(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  const rows=leaves().map(c=>{const q=S.cs.find(x=>x.data==S.date&&x.class_id==c.id),pix=+(q?.oferta_pix||0),tot=+(q?.oferta||0),cash=Math.round((tot-pix)*100)/100;
+    return `<tr><td>${ico(c)} ${E(c.nome)}</td><td><input data-a="oferta" data-cid="${c.id}" inputmode="decimal" aria-label="Dinheiro de ${E(c.nome)}" value="${cur(cash)}" onfocus="this.select()"></td>${S.pixOk?`<td><input data-a="pix" data-cid="${c.id}" inputmode="decimal" aria-label="Pix de ${E(c.nome)}" value="${cur(pix)}" onfocus="this.select()"></td>`:''}${S.obsOk?`<td><input class="obsin" data-a="ofobs" data-cid="${c.id}" type="text" maxlength="200" aria-label="Observação de ${E(c.nome)}" value="${E(q?.oferta_obs||'')}" placeholder="Observação"></td>`:''}<td class="n"><b>${BRL(tot)}</b></td></tr>`}).join('');
+  return `<div class="card tw conf noprint">${hd}<table><tr><th>Classe</th><th>Dinheiro</th>${S.pixOk?'<th>Pix</th>':''}${S.obsOk?'<th>Observação</th>':''}<th class="n">Total</th></tr>${rows}</table><p class="mut">O valor do Pix é somado à oferta da classe e entra nos totais dos relatórios.</p></div>`;
+}
+function geral(){
+  if(!can.geral())return denied();
+  const reg=leaves().some(c=>agg(S.date,c).reg);
+  return `<h2>RELATÓRIO GERAL DA ${NOME_EBD.toUpperCase()}</h2><div class="row noprint" style="margin-bottom:1rem"><button class="b" data-a="print">${I('printer',16)} Imprimir / salvar em PDF</button></div><div class="card"><h3>Domingo: ${fd(S.date)}</h3>${semAula(S.date)?'<p><b>Não houve aula neste domingo.</b></p>':reg?tabela(S.date):'<p class="mut">Nenhum registro neste domingo.</p>'}</div>${confOf()}`;
+}
+function periodo(){
+  if(!can.geral())return denied();
+  const pre=S.per==='mes'?S.mes:S.ano, datas=[...new Set(S.cs.map(x=>x.data))].filter(d=>d.startsWith(pre)).sort();
+  const cs=leaves(), por=cs.map(c=>{const l=datas.map(d=>agg(d,c)).filter(a=>a.reg);return {c,n:l.length,pres:sum(l,'pres'),falt:sum(l,'falt'),bib:sum(l,'bib'),rev:sum(l,'rev'),vis:sum(l,'vis'),of:sum(l,'of')}});
+  const tot={pres:sum(por,'pres'),falt:sum(por,'falt'),bib:sum(por,'bib'),rev:sum(por,'rev'),vis:sum(por,'vis'),of:sum(por,'of')};
+  const yrs=[...new Set([S.ano,...S.cs.map(x=>x.data.slice(0,4))])].sort().reverse();
+  return `<h2>Relatório ${S.per==='mes'?'mensal':'anual'}</h2><div class="row noprint" style="margin-bottom:1rem"><select data-a="per"><option value="mes" ${S.per=='mes'?'selected':''}>Mensal</option><option value="ano" ${S.per=='ano'?'selected':''}>Anual</option></select>
+  ${S.per==='mes'?`<input type="month" data-a="mes" value="${S.mes}">`:`<select data-a="ano">${yrs.map(y=>`<option ${y==S.ano?'selected':''}>${y}</option>`).join('')}</select>`}<button class="b" data-a="print">${I('printer',16)} Imprimir / salvar em PDF</button></div>
+  <div class="card"><h3>${S.per==='mes'?MESES[+S.mes.slice(5)-1]+' de '+S.mes.slice(0,4):S.ano} — ${datas.length} domingo(s) com registro</h3>
+  ${datas.length?`<div class="tw"><table><tr><th>Classe</th><th class="n">Domingos</th><th class="n">Presenças</th><th class="n">Faltas</th><th class="n">Bíblias</th><th class="n">Revistas</th><th class="n">Visitantes</th><th class="n">Ofertas</th></tr>${por.map(p=>`<tr><td>${E(p.c.nome)}</td><td class="n">${p.n}</td><td class="n">${p.pres}</td><td class="n">${p.falt}</td><td class="n">${p.bib}</td><td class="n">${p.rev}</td><td class="n">${p.vis}</td><td class="n">${BRL(p.of)}</td></tr>`).join('')}<tr><td><b>Total EBD</b></td><td class="n"><b>${datas.length}</b></td><td class="n"><b>${tot.pres}</b></td><td class="n"><b>${tot.falt}</b></td><td class="n"><b>${tot.bib}</b></td><td class="n"><b>${tot.rev}</b></td><td class="n"><b>${tot.vis}</b></td><td class="n"><b>${BRL(tot.of)}</b></td></tr></table></div>`:'<p class="mut">Sem registros neste período.</p>'}</div>
+  ${datas.length?`<div class="card"><h3>Comparação entre domingos</h3><div class="tw"><table><tr><th>Domingo</th><th class="n">Presentes</th><th class="n">Faltas</th><th class="n">Bíblias</th><th class="n">Revistas</th><th class="n">Visitantes</th><th class="n">Ofertas</th></tr>${datas.map(d=>{const a=cs.map(c=>agg(d,c));return `<tr><td>${fd(d)}</td><td class="n">${sum(a,'pres')}</td><td class="n">${sum(a,'falt')}</td><td class="n">${sum(a,'bib')}</td><td class="n">${sum(a,'rev')}</td><td class="n">${sum(a,'vis')}</td><td class="n">${BRL(sum(a,'of'))}</td></tr>`}).join('')}</table></div></div>`:''}`;
+}
+function hist(){
+  const datas=[...new Set([...S.cs.map(x=>x.data),...S.rec.map(x=>x.data),...S.dom.map(x=>x.data)])].sort().reverse();
+  if(!datas.length)return '<h2>Histórico de Registros</h2><div class="card empty">Ainda não há domingos registrados.</div>';
+  const by={};datas.forEach(d=>{(by[d.slice(0,4)] ??= {});(by[d.slice(0,4)][d.slice(5,7)] ??= []).push(d)});
+  return `<h2>Histórico de Registros</h2>`+Object.keys(by).sort().reverse().map(y=>`<div class="card"><h3>${y}</h3>${Object.keys(by[y]).sort().reverse().map(m=>`<p><b>${MESES[+m-1]}</b></p><div class="row">${by[y][m].map(d=>`<span class="row" style="gap:.25rem"><button class="b sec" data-a="hist" data-id="${d}">${fd(d)}${semAula(d)?' · sem aula':''}</button>${can.geral()?`<button class="b red sm" data-a="delD" data-id="${d}" title="Excluir este domingo">${I('trash-2',15)}</button>`:''}</span>`).join('')}</div>`).join('')}</div>`).join('');
+}
+function classesAdm(){
+  if(!can.classes())return denied();
+  return `<h2>Classes</h2><div class="card tw"><table>${S.cls.map(c=>`<tr><td>${c.parent_id?I('corner-down-right',14)+' ':''}${ico(c)} <b>${E(c.nome)}</b> ${c.ativo?'':'<span class="mut">(inativa)</span>'}<div class="mut">${E(c.descricao||'')}</div></td><td class="n">${S.stu.filter(s=>s.class_id==c.id&&s.ativo).length} alunos</td><td class="n">${c.parent_id?'':`<button class="b sec sm" data-a="subC" data-id="${c.id}">${I('plus',14)} Subclasse</button> `}<button class="b sec sm" data-a="edC" data-id="${c.id}">${I('pencil',14)} Editar</button> <button class="b red sm" data-a="delC" data-id="${c.id}">${c.ativo?'Desativar':'Reativar'}</button></td></tr>`).join('')}</table></div><button class="b" data-a="newC">${I('plus',16)} Nova classe</button>`;
+}
+const denied=()=>'<div class="card empty">Você não tem acesso a esta página.</div>';
+
+function render(){
+  if(S.role==='tes'&&!S.tesOk)S.role=null;
+  if(S.role==='dev'&&!DEV.ok)S.role=null;
+  if(S.role==='pastor'&&!S.pastorOk)S.role=null;
+  pwaUi();if(!S.role){SB.open=false;sbApply();app.innerHTML=S.askPw?pwScreen():roleScreen();return}
+  if(S.role==='dev'){const y0=scrollY;app.innerHTML=shell(cabDev(),'<main>'+devView()+'</main>');sbApply();scrollTo(0,y0);return}
+  if(S.role==='esc'){const y0=scrollY;app.innerHTML=shell(cabEsc(),'<main>'+escalas()+'</main>');sbApply();scrollTo(0,y0);return}
+  if(S.role==='tes')S.view='fin';else if(S.view==='fin')S.view='painel';
+  if(['geral','per'].includes(S.view)&&!can.geral()||S.view==='classes'&&!can.classes())S.view='painel';
+  if(S.err){app.innerHTML=shell(cabecalho(),`<main><div class="card empty"><h3>Sem conexão com o banco</h3><p>${E(S.err)}</p><button class="b" onclick="load()">${I('rotate-cw',16)} Tentar de novo</button></div></main>`);sbApply();return}
+  const v={painel,classe,geral,per:periodo,hist,classes:classesAdm,fin}[S.view]||painel;
+  const y=scrollY,sl=[...document.querySelectorAll('.tw')].map(e=>e.scrollLeft);
+  app.innerHTML=shell(cabecalho(),'<main>'+v()+'</main>');sbApply();
+  document.querySelectorAll('.tw').forEach((e,i)=>e.scrollLeft=sl[i]||0);scrollTo(0,y);
+}
+
+/* ---------- desenvolvedor ---------- */
+const devHash = async v => {
+  try{if(window.crypto&&crypto.subtle){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ebd-dev:'+v));return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(_){}
+  let a=0xdeadbeef,b=0x41c6ce57;const t='ebd-dev:'+v;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
+  a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return 'x'+(4294967296*(2097151&b)+(a>>>0)).toString(16)};
+async function loadDev(){
+  try{
+  const [a,b,c]=await Promise.all([sb.from('pessoas').select('*').order('nome'),sb.from('classes').select('foto').limit(1),sb.from('dev_config').select('senha_hash').eq('id',1).maybeSingle()]);
+  DEV.pesOk=!a.error;DEV.pes=a.error?[]:a.data;DEV.fotoOk=!b.error;DEV.cfgOk=!c.error;DEV.hash=c.error?null:(c.data?.senha_hash||null);
+  }catch(e){DEV.pesOk=DEV.fotoOk=DEV.cfgOk=false;DEV.hash=null}
+}
+async function devPw(v){
+  const i=$('#pw');await loadDev();
+  let ok=false;try{ok=DEV.hash?(await devHash(v))===DEV.hash:v===SENHA_DEV}catch(_){ok=!DEV.hash&&v===SENHA_DEV}
+  if(ok){DEV.ok=true;DEV.tab='met';S.role='dev';S.askPw=false;S.keep={};render()}
+  else{toast('Senha incorreta. Por favor, tente novamente.');if(i){i.value='';i.focus()}}
+}
+const clsFull = c => {const p=S.cls.find(x=>x.id==c.parent_id);return (p?p.nome+' · ':'')+c.nome};
+const clsOpt = sel => S.cls.filter(c=>c.ativo).map(c=>`<option value="${c.id}"${c.id==sel?' selected':''}>${E(clsFull(c))}</option>`).join('');
+const dvAv = x => x.foto?`<img class="dv-av" src="${E(x.foto)}" alt="">`:`<span class="dv-av">${E((x.nome||'?').trim().charAt(0).toUpperCase())}</span>`;
+const av = x => x&&x.foto?`<img class="dv-av sm" src="${E(x.foto)}" alt=""> `:'';
+const DT = {al:['students',()=>S.stu],eq:['pessoas',()=>DEV.pes],cl:['classes',()=>S.cls]};
+const devObj = (t,id) => DT[t][1]().find(x=>x.id==id);
+function devUp(t,id,patch){
+  if((t==='eq'&&!DEV.pesOk)||('foto' in patch&&t!=='eq'&&!DEV.fotoOk)){toast('Ative os recursos primeiro: rode o código na aba Métricas.');render();return}
+  const o=devObj(t,id);if(!o)return;Object.assign(o,patch);render();save(sb.from(DT[t][0]).update(patch).eq('id',id));
+}
+function devFoto(t,id){
+  const f=document.createElement('input');f.type='file';f.accept='image/*';
+  f.onchange=()=>{const file=f.files&&f.files[0];if(!file)return;const rd=new FileReader();
+    rd.onload=()=>{const im=new Image();im.onload=()=>{const z=320,s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=z;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,z,z);devUp(t,id,{foto:c.toDataURL('image/jpeg',.82)})};im.onerror=()=>toast('Não deu para ler essa imagem.');im.src=rd.result};
+    rd.readAsDataURL(file)};
+  f.click();
+}
+function devSql(){return (DEV.pesOk&&DEV.fotoOk&&DEV.cfgOk)?'':`<div class="card notice"><h3>Ative os recursos do Desenvolvedor</h3><p class="mut">Falta rodar uma vez no Supabase (SQL Editor, New query, Run). Isso cria a equipe, as fotos e a senha própria. Depois recarregue a página.</p><p><button class="b" data-d="sqlcopy">${I('copy',16)} Copiar código</button></p><pre class="sql">${E(SQL_DEV)}</pre></div>`}
+function cabDev(){return `<header>${HB()}<div class="brand">${LOGO}<b>${NOME_EBD}</b></div><span id="st" class="noprint">Salvo</span><span class="mut role">${ROLES.dev}</span><button class="b sec sm noprint" data-a="troca" aria-label="Trocar função" title="Trocar função">${I('repeat',16)}<span class="hlbl">Trocar função</span></button></header><div class="navwrap"><nav>${[['met','Métricas','layout-dashboard'],['pes','Pessoas','users'],['cla','Classes','layers'],['seg','Segurança','lock']].map(([v,l,i])=>`<button class="${DEV.tab===v?'on':''}" data-d="tab" data-id="${v}">${I(i,17)}${l}</button>`).join('')}</nav></div>`}
+function devNav(){const it=(id,l,ic)=>`<button class="sb-i${DEV.tab===id?' on':''}" data-d="tab" data-id="${id}" title="${l}"${DEV.tab===id?' aria-current="page"':''}>${I(ic,18)}<span class="sb-l">${l}</span></button>`;return it('met','Métricas','layout-dashboard')+it('pes','Pessoas','users')+it('cla','Classes','layers')+it('seg','Segurança','lock')}
+function devView(){return ({met:devMet,pes:devPes,cla:devCla,seg:devSeg}[DEV.tab]||devMet)()}
+function devMet(){
+  const act=S.cls.filter(c=>c.ativo),al=S.stu.filter(s=>s.ativo),eq=DEV.pes.filter(p=>p.ativo);
+  const doms=[...new Set(S.cs.map(x=>x.data))].filter(d=>!semAula(d)).sort(),last=doms[doms.length-1],cs=leaves();
+  const ofT=S.cs.reduce((a,x)=>a+(+x.oferta||0),0),pc=(p,m)=>m?Math.round(p*100/m)+'%':'0%';
+  const cards=[['Matriculados',al.length],['Presentes',S.rec.filter(r=>r.presente===true).length],['Faltas',S.rec.filter(r=>r.presente===false).length],['Ofertas',BRL(ofT)]].map(([l,v])=>statCard(l,v)).join('');
+  const th='<tr><th>Classe</th><th>Matric.</th><th>Pres.</th><th>%</th><th>Oferta</th></tr>';
+  const ult=last?`<div class="card tw"><h3>Último domingo, ${fd(last)}</h3><table>${th}${cs.map(c=>{const a=agg(last,c);return `<tr><td>${E(c.nome)}</td><td>${a.mat}</td><td>${a.pres}</td><td>${pc(a.pres,a.mat)}</td><td>${BRL(a.of)}</td></tr>`}).join('')}</table></div>`:'<div class="card empty">Ainda não há domingos registrados.</div>';
+  const hist=doms.slice(-8).reverse().map(d=>{const t=cs.reduce((o,c)=>{const a=agg(d,c);o.m+=a.mat;o.p+=a.pres;o.o+=a.of;return o},{m:0,p:0,o:0});return `<tr><td>${fd(d)}</td><td>${t.m}</td><td>${t.p}</td><td>${pc(t.p,t.m)}</td><td>${BRL(t.o)}</td></tr>`}).join('');
+  const hs=hist?`<div class="card tw"><h3>Últimos domingos</h3><table><tr><th>Data</th><th>Matric.</th><th>Pres.</th><th>%</th><th>Oferta</th></tr>${hist}</table></div>`:'';
+  const fx=Object.entries(FUNC_EQ).map(([k,l])=>[l,eq.filter(p=>p.funcao===k).length]).filter(x=>x[1]);
+  const fotos=al.filter(s=>s.foto).length+eq.filter(p=>p.foto).length+act.filter(c=>c.foto).length;
+  return `<h2>Métricas</h2>${devSql()}<div class="grid stats">${cards}</div><div class="card"><h3>Visão geral</h3><p class="mut">${act.length} classes ativas · ${al.length} alunos ativos · ${eq.length} na equipe${fx.map(([l,n])=>' · '+E(l)+': '+n).join('')}<br>${doms.length} domingos registrados · ${S.rec.length} registros de presença · ${fotos} fotos cadastradas</p></div>${ult}${hs}`;
+}
+function devListHtml(){
+  const q=DEV.q.trim().toLowerCase(),f=DEV.f;
+  const all=[...S.stu.map(s=>({t:'al',id:s.id,nome:s.nome,foto:s.foto,ativo:s.ativo,cid:s.class_id,fun:'aluno'})),...DEV.pes.map(p=>({t:'eq',id:p.id,nome:p.nome,foto:p.foto,ativo:p.ativo,fun:p.funcao}))].filter(r=>(f==='todos'||r.fun===f)&&(!q||String(r.nome).toLowerCase().includes(q))).sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR'));
+  const fo=Object.entries(FUNC_EQ);
+  const row=r=>`<div class="dv-row${r.ativo?'':' off'}"><button class="dv-avb" data-d="foto" data-t="${r.t}" data-id="${r.id}" title="Trocar foto" aria-label="Trocar foto de ${E(r.nome)}">${dvAv(r)}</button><div class="dv-main"><input class="dv-nm" value="${E(r.nome)}" data-d="nome" data-t="${r.t}" data-id="${r.id}" aria-label="Nome"><div class="dv-sub">${r.t==='al'?`<select data-d="cls" data-id="${r.id}" aria-label="Classe">${clsOpt(r.cid)}</select><span class="mut">Aluno</span>`:`<select data-d="fun" data-id="${r.id}" aria-label="Função">${fo.map(([k,l])=>`<option value="${k}"${k===r.fun?' selected':''}>${l}</option>`).join('')}</select>`}</div></div><div class="dv-act">${r.foto?`<button class="b sec sm" data-d="fotoDel" data-t="${r.t}" data-id="${r.id}">Sem foto</button>`:''}<button class="b sec sm" data-d="tog" data-t="${r.t}" data-id="${r.id}">${r.ativo?'Desativar':'Ativar'}</button><button class="b sec sm" data-d="del" data-t="${r.t}" data-id="${r.id}" aria-label="Excluir">${I('trash-2',14)}</button></div></div>`;
+  return (all.length?all.slice(0,150).map(row).join(''):'<p class="mut">Ninguém encontrado.</p>')+(all.length>150?`<p class="mut">Mostrando 150 de ${all.length}. Use a busca para achar os demais.</p>`:'');
+}
+function devPes(){
+  const fo=Object.entries(FUNC_EQ);
+  return `<h2>Pessoas</h2>${devSql()}<div class="card"><h3>Adicionar pessoa</h3><div class="dv-form"><input id="dv-nome" placeholder="Nome" autocomplete="off"><select id="dv-fun" aria-label="Função"><option value="aluno">Aluno</option>${fo.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select><select id="dv-cls" aria-label="Classe do aluno">${clsOpt(S.cid)}</select><button class="b" data-d="add">${I('plus',16)} Adicionar</button></div><p class="mut" style="font-size:.8rem">A classe só vale para aluno. Toque na foto para trocá-la.</p></div><div class="card"><div class="dv-bar"><input id="dv-q" placeholder="Buscar pelo nome" value="${E(DEV.q)}" autocomplete="off"><select data-d="f" aria-label="Filtrar por função"><option value="todos">Todos</option><option value="aluno"${DEV.f==='aluno'?' selected':''}>Alunos</option>${fo.map(([k,l])=>`<option value="${k}"${DEV.f===k?' selected':''}>${l}</option>`).join('')}</select></div><div id="dv-list">${devListHtml()}</div></div>`;
+}
+function devCla(){
+  const rows=S.cls.map(c=>{const kids=S.cls.some(k=>k.parent_id==c.id);return `<div class="dv-row${c.ativo?'':' off'}"><button class="dv-avb" data-d="foto" data-t="cl" data-id="${c.id}" title="Trocar foto" aria-label="Trocar foto da classe">${dvAv(c)}</button><div class="dv-main"><input class="dv-nm" value="${E(c.nome)}" data-d="nome" data-t="cl" data-id="${c.id}" aria-label="Nome da classe"><div class="dv-sub">${kids?'<span class="mut">Tem subclasses</span>':`<select data-d="par" data-id="${c.id}" aria-label="Classe principal"><option value="">Classe principal</option>${S.cls.filter(x=>x.id!==c.id&&!x.parent_id).map(x=>`<option value="${x.id}"${x.id==c.parent_id?' selected':''}>Dentro de ${E(x.nome)}</option>`).join('')}</select>`}<span class="mut">${S.stu.filter(s=>s.class_id==c.id&&s.ativo).length} alunos</span></div></div><div class="dv-act">${c.foto?`<button class="b sec sm" data-d="fotoDel" data-t="cl" data-id="${c.id}">Sem foto</button>`:''}<button class="b sec sm" data-d="tog" data-t="cl" data-id="${c.id}">${c.ativo?'Desativar':'Ativar'}</button></div></div>`}).join('');
+  return `<h2>Classes</h2>${devSql()}<div class="card"><h3>Nova classe</h3><div class="dv-form"><input id="dv-cnome" placeholder="Nome da classe" autocomplete="off"><select id="dv-cpar" aria-label="Classe principal"><option value="">Classe principal</option>${S.cls.filter(x=>x.ativo&&!x.parent_id).map(x=>`<option value="${x.id}">Dentro de ${E(x.nome)}</option>`).join('')}</select><button class="b" data-d="cadd">${I('plus',16)} Criar classe</button></div></div><div class="card">${rows||'<p class="mut">Nenhuma classe.</p>'}</div>`;
+}
+function devSeg(){
+  return `<h2>Segurança</h2>${devSql()}<div class="card es-lock-card"><h3>${I('lock',17)} Trocar senha do Desenvolvedor</h3><p class="mut">${DEV.hash?'Você já usa uma senha própria.':'Hoje vale a senha inicial. Troque quando quiser.'}</p><div class="dv-form"><input id="dv-pa" type="password" placeholder="Senha atual" autocomplete="off"><input id="dv-pn" type="password" placeholder="Nova senha (mín. 6)" autocomplete="off"><input id="dv-pr" type="password" placeholder="Repita a nova senha" autocomplete="off"><button class="b" data-d="pw">${I('check',16)} Salvar senha</button></div><p class="mut" style="font-size:.8rem">Esqueceu a nova senha? No Supabase, apague a linha da tabela dev_config e volte a valer a senha inicial.</p></div>`;
+}
+async function devAdd(){
+  const nome=($('#dv-nome')?.value||'').trim(),fun=$('#dv-fun')?.value,cid=$('#dv-cls')?.value;
+  if(!nome){toast('Escreva um nome válido.');return}
+  if(fun==='aluno'){if(!cid){toast('Escolha uma classe válida.');return}await save(sb.from('students').insert({class_id:cid,nome}));await load()}
+  else{if(!DEV.pesOk){toast('Ative os recursos primeiro: rode o código na aba Métricas.');return}await save(sb.from('pessoas').insert({nome,funcao:fun}));await loadDev();render()}
+  const i=$('#dv-nome');if(i)i.focus();
+}
+async function devAddCls(){
+  const nome=($('#dv-cnome')?.value||'').trim(),par=$('#dv-cpar')?.value||null;
+  if(!nome){toast('Escreva um nome válido.');return}
+  await save(sb.from('classes').insert({nome,parent_id:par}));await load();
+}
+async function devPwChange(){
+  if(!DEV.cfgOk){toast('Primeiro rode o código de ativação (aba Métricas).');return}
+  const a=($('#dv-pa')?.value||'').trim(),n=($('#dv-pn')?.value||'').trim(),r=($('#dv-pr')?.value||'').trim();
+  if(!(DEV.hash?(await devHash(a))===DEV.hash:a===SENHA_DEV)){toast('A senha atual está incorreta.');return}
+  if(n.length<6){toast('A nova senha precisa ter pelo menos 6 caracteres.');return}
+  if(n!==r){toast('As senhas não são iguais.');return}
+  const h=await devHash(n),e=(await sb.from('dev_config').upsert({id:1,senha_hash:h,updated_at:new Date().toISOString()})).error;
+  if(e){toast('Não deu para salvar a senha.');return}
+  DEV.hash=h;toast('Senha alterada com sucesso.');render();
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-d]');if(!t||!DEV.ok||S.role!=='dev')return;
+  const d=t.dataset.d,id=t.dataset.id,tp=t.dataset.t;
+  if(d==='tab'){DEV.tab=id;SB.open=false;render();scrollTo(0,0)}
+  else if(d==='add')devAdd();
+  else if(d==='cadd')devAddCls();
+  else if(d==='pw')devPwChange();
+  else if(d==='foto')devFoto(tp,id);
+  else if(d==='fotoDel')devUp(tp,id,{foto:null});
+  else if(d==='tog'){const o=devObj(tp,id);if(o)devUp(tp,id,{ativo:!o.ativo})}
+  else if(d==='del'){const o=devObj(tp,id);if(!o)return;
+    if(tp==='al'){if(confirm('Excluir o aluno '+o.nome+'? Os totais dos domingos já registrados são mantidos.')){S.stu=S.stu.filter(x=>x.id!=id);render();save(sb.from('students').update({excluido:true,ativo:false}).eq('id',id))}}
+    else if(tp==='eq'){if(confirm('Remover '+o.nome+' da equipe?')){DEV.pes=DEV.pes.filter(x=>x.id!=id);render();save(sb.from('pessoas').delete().eq('id',id))}}}
+  else if(d==='sqlcopy'){navigator.clipboard.writeText(SQL_DEV).then(()=>toast('Código copiado.'),()=>toast('Não deu para copiar. Selecione o texto e copie.'))}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;if(!t.dataset||!t.dataset.d||!DEV.ok||S.role!=='dev')return;
+  const d=t.dataset.d,id=t.dataset.id,tp=t.dataset.t;
+  if(d==='nome'){const v=t.value.trim();if(!v){toast('Escreva um nome válido.');render();return}devUp(tp,id,{nome:v})}
+  else if(d==='cls')devUp('al',id,{class_id:t.value});
+  else if(d==='fun')devUp('eq',id,{funcao:t.value});
+  else if(d==='par')devUp('cl',id,{parent_id:t.value||null});
+  else if(d==='f'){DEV.f=t.value;render()}
+});
+document.addEventListener('input',e=>{if(e.target.id==='dv-q'&&S.role==='dev'){DEV.q=e.target.value;const l=$('#dv-list');if(l)l.innerHTML=devListHtml()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&S.role==='dev'){if(e.target.id==='dv-nome'){e.preventDefault();devAdd()}else if(e.target.id==='dv-cnome'){e.preventDefault();devAddCls()}}});
+
+/* ---------- tesouraria ---------- */
+const SQL_FIN = `create table if not exists public.financeiro (
+  id uuid primary key default gen_random_uuid(),
+  tipo text not null check (tipo in ('oferta','entrada','saida')),
+  valor numeric(12,2) not null,
+  descricao text,
+  class_id text,
+  data_domingo date,
+  created_at timestamptz not null default now()
+);
+create table if not exists public.financeiro_notas (
+  id uuid primary key default gen_random_uuid(),
+  texto text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.financeiro enable row level security;
+alter table public.financeiro_notas enable row level security;
+create policy "financeiro_total" on public.financeiro for all to anon, authenticated using (true) with check (true);
+create policy "financeiro_notas_total" on public.financeiro_notas for all to anon, authenticated using (true) with check (true);
+alter publication supabase_realtime add table public.financeiro;
+alter publication supabase_realtime add table public.financeiro_notas;`;
+function toast(m){
+  let e=$('#toast');if(e)e.remove();
+  e=document.createElement('div');e.id='toast';e.className='toast '+(/incorret/i.test(m)?'err':/v[aá]lid|Escreva|N[aã]o deu/i.test(m)?'warn':'ok');e.setAttribute('role','alert');e.textContent=m;document.body.appendChild(e);
+  clearTimeout(toast.t);toast.t=setTimeout(()=>{const x=$('#toast');if(x)x.remove()},3500);
+}
+function tryPw(){
+  const i=$('#pw'),v=(i?.value||'').trim();
+  if(S.pwFor==='dev'){devPw(v);return}
+  if(S.pwFor==='pastor'&&v===SENHA_PASTOR){S.pastorOk=true;S.role='pastor';S.askPw=false;S.view='painel';S.keep={};render()}
+  else if(S.pwFor!=='pastor'&&v===SENHA_TES){S.tesOk=true;S.role='tes';S.askPw=false;S.view='fin';S.keep={};render();loadFin()}
+  else{toast('Senha incorreta. Por favor, tente novamente.');if(i){i.value='';i.focus()}}
+}
+function pwScreen(){const p=S.pwFor==='pastor',dv=S.pwFor==='dev';return `<div class="hero"><div class="heroin pwbox"><div class="rb big">${I(p?'church':dv?'zap':'wallet',30)}</div><h1>${p?'Superintendente / Pastor':dv?'Desenvolvedor':'Tesouraria'}</h1><p>Digite a senha para entrar.</p><input id="pw" type="password" placeholder="Senha" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="b" style="width:100%;margin-bottom:.6rem" data-a="pwOk">${I('lock',16)} Entrar</button><button class="b sec" style="width:100%" data-a="pwBack">${I('arrow-left',16)} Voltar</button></div></div>`}
+function cabTes(){return `<header>${HB()}<div class="brand">${LOGO}<b>${NOME_EBD}</b></div><span id="st" class="noprint">Salvo</span><span class="mut role">${ROLES.tes}</span><button class="b sec sm noprint" data-a="troca" aria-label="Trocar função" title="Trocar função">${I('repeat',16)}<span class="hlbl">Trocar função</span></button></header>`}
+async function loadFin(){
+  if(!sb)return;
+  const [a,b]=await Promise.all([sb.from('financeiro').select('*').order('created_at',{ascending:false}),sb.from('financeiro_notas').select('*').order('created_at',{ascending:false})]);
+  if(a.error||b.error){S.finErr=(a.error||b.error).message}
+  else{S.finErr=null;S.fin=a.data;S.notas=b.data}
+  if(S.role==='tes')render();
+}
+async function logOferta(cid,dt,valor){
+  const {error}=await sb.from('financeiro').insert({tipo:'oferta',valor,class_id:String(cid),data_domingo:dt});
+  if(error){S.finErr=error.message;console.warn('financeiro:',error.message)}else loadFin();
+}
+const saldoAtual=()=>Math.round(S.fin.reduce((a,x)=>a+(+x.valor||0),0)*100)/100;
+function moneyF(v){
+  let t=String(v||'').trim().replace(/[^\d.,]/g,'');if(!t)return 0;
+  if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');
+  else if(/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');
+  const n=parseFloat(t);return isNaN(n)?0:Math.round(n*100)/100;
+}
+async function finConfirm(){
+  if(!can.fin()||S.busy||!S.finForm)return;
+  const v=moneyF($('#fvalor')?.value),d=($('#fdesc')?.value||'').trim();
+  if(!(v>0)){toast('Informe um valor válido.');return}
+  const sai=S.finForm==='sai';
+  if(sai&&v>saldoAtual()&&!confirm('O valor da saída é maior que o saldo atual. Registrar mesmo assim?'))return;
+  S.busy=true;
+  try{S.finForm=null;S.keep={};await save(sb.from('financeiro').insert({tipo:sai?'saida':'entrada',valor:sai?-v:v,descricao:d||null}));await loadFin()}
+  finally{S.busy=false}
+}
+function fin(){
+  if(!can.fin())return denied();
+  if(S.finErr)return `<h2>Tesouraria</h2><div class="card"><h3>Falta criar as tabelas do financeiro</h3><p class="mut">Faça isso uma única vez: abra o Supabase, vá em <b>SQL Editor</b>, cole o código abaixo e clique em <b>Run</b>. Depois recarregue esta página.</p><p><button class="b" data-a="copySql">${I('copy',16)} Copiar código</button></p><pre class="sql">${E(SQL_FIN)}</pre><p class="mut" style="font-size:.8rem">Detalhe técnico: ${E(S.finErr)}</p></div>`;
+  const sd=saldoAtual();
+  const nome=m=>{const c=S.cls.find(x=>x.id==m.class_id),p=c&&S.cls.find(x=>x.id==c.parent_id);return c?(p?p.nome+' · ':'')+c.nome:'Classe'};
+  const lab=m=>m.tipo==='oferta'?`<b>${+m.valor<0?'Ajuste de oferta':'Oferta'}</b> — ${E(nome(m))}${m.data_domingo?` <span class="mut">(domingo ${fd(m.data_domingo)})</span>`:''}`:`<b>${m.tipo==='entrada'?'Entrada':'Saída'}</b>${m.descricao?' — '+E(m.descricao):''}`;
+  const dh=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  let form='';
+  if(S.finForm){const sai=S.finForm==='sai';form=`<div class="card"><h3>${sai?'Registrar saída de valor':'Registrar entrada de valor'}</h3><div class="row frow"><input id="fvalor" data-keep="1" inputmode="decimal" placeholder="Valor (R$)" autocomplete="off" value="${E(S.keep.fvalor||'')}"><input id="fdesc" data-keep="1" placeholder="${sai?'Motivo (opcional)':'Descrição (opcional)'}" autocomplete="off" value="${E(S.keep.fdesc||'')}"></div><div class="row" style="margin-top:.7rem"><button class="b ${sai?'red':'ok'}" data-a="finOk">${I('check',16)} Confirmar</button><button class="b sec" data-a="finCancel">${I('x',16)} Cancelar</button></div></div>`}
+  let tab='';
+  if(S.finTab==='ext'){tab=`<div class="card tw"><h3>Extrato</h3>${S.fin.length?`<table><tr><th>Data e hora</th><th>Descrição</th><th class="n">Valor</th></tr>${S.fin.map(m=>{const v=+m.valor||0;return `<tr><td style="white-space:nowrap">${dh(m.created_at)}</td><td>${lab(m)}</td><td class="n ${v<0?'neg':'pos'}" style="white-space:nowrap"><b>${v<0?'−':'+'} ${BRL(Math.abs(v))}</b></td></tr>`}).join('')}</table>`:'<p class="mut">Nenhuma movimentação ainda.</p>'}</div>`}
+  else if(S.finTab==='not'){tab=`<div class="card"><h3>Anotações</h3><textarea id="fnota" data-keep="1" placeholder="Escreva uma anotação…">${E(S.keep.fnota||'')}</textarea><p style="margin-top:.6rem"><button class="b" data-a="notaAdd">${I('check',16)} Salvar anotação</button></p>${S.notas.length?S.notas.map(n=>`<div style="border-top:1px solid var(--line);padding:.7rem 0"><div class="row" style="justify-content:space-between"><span class="mut" style="font-size:.82rem">${dh(n.created_at)}</span><button class="b red sm" data-a="notaDel" data-id="${n.id}">${I('trash-2',14)} Excluir</button></div><div style="white-space:pre-wrap;margin-top:.3rem">${E(n.texto)}</div></div>`).join(''):'<p class="mut">Nenhuma anotação ainda.</p>'}</div>`}
+  return `<h2>Tesouraria</h2><div class="fin-top"><div class="card saldo"><span>Saldo atual</span><b class="${sd<0?'neg':''}">${BRL(sd)}</b></div>
+  <div class="fin-actions"><div class="fbtns"><button class="b ok" data-a="finForm" data-id="ent">${I('plus',17)} Registrar entrada</button><button class="b red" data-a="finForm" data-id="sai">${I('minus',17)} Registrar saída</button></div>
+  <div class="fbtns"><button class="b ${S.finTab==='ext'?'':'sec'}" data-a="finTab" data-id="ext">${I('receipt',17)} Extrato</button><button class="b ${S.finTab==='not'?'':'sec'}" data-a="finTab" data-id="not">${I('sticky-note',17)} Anotações</button></div></div></div>${form}${tab}`;
+}
+
+/* ---------- escalas ---------- */
+Object.assign(IC,{
+'calendar-days':'<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/>',
+'chevron-left':'<path d="m15 18-6-6 6-6"/>',
+'trophy':'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+'message-circle':'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+'save':'<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/>'
+});
+const SQL_ESC = `create table if not exists public.escalas (
+  data date primary key,
+  horario text not null default '09:00',
+  culto text not null default 'Escola Bíblica',
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+create table if not exists public.escala_classes (
+  data date not null references public.escalas(data) on delete cascade,
+  classe text not null,
+  licao int,
+  profs text[] not null default '{}',
+  topicos jsonb not null default '{}',
+  obs text,
+  primary key (data, classe)
+);
+create table if not exists public.escala_presenca (
+  data date not null,
+  pessoa text not null,
+  cumpriu boolean,
+  updated_at timestamptz default now(),
+  primary key (data, pessoa)
+);
+alter table public.escalas enable row level security;
+alter table public.escala_classes enable row level security;
+alter table public.escala_presenca enable row level security;
+drop policy if exists p_esc1 on public.escalas;
+create policy p_esc1 on public.escalas for all to anon using (true) with check (true);
+drop policy if exists p_esc2 on public.escala_classes;
+create policy p_esc2 on public.escala_classes for all to anon using (true) with check (true);
+drop policy if exists p_esc3 on public.escala_presenca;
+create policy p_esc3 on public.escala_presenca for all to anon using (true) with check (true);
+do $$ begin
+  alter publication supabase_realtime add table public.escalas, public.escala_classes, public.escala_presenca;
+exception when others then null;
+end $$;
+create table if not exists public.escala_config (
+  id int primary key default 1 check (id = 1),
+  senha_hash text not null,
+  updated_at timestamptz default now()
+);
+alter table public.escala_config enable row level security;
+drop policy if exists p_esc4 on public.escala_config;
+create policy p_esc4 on public.escala_config for all to anon using (true) with check (true);
+notify pgrst, 'reload schema';`;
+const SQL_ESC_CFG = `create table if not exists public.escala_config (
+  id int primary key default 1 check (id = 1),
+  senha_hash text not null,
+  updated_at timestamptz default now()
+);
+alter table public.escala_config enable row level security;
+drop policy if exists p_esc4 on public.escala_config;
+create policy p_esc4 on public.escala_config for all to anon using (true) with check (true);
+notify pgrst, 'reload schema';`;
+const ESC_CLS=[
+  {k:'jovens',nome:'Classe dos Jovens',ic:'zap',emo:'🧑',profs:['Professor Carlos','Professor Nelson']},
+  {k:'adultos',nome:'Classe dos Adultos',ic:'users',emo:'👥',profs:['Pastor Edson','Evangelista Alex','Diácono Denson']}
+];
+const ESC_LICOES=13, ESC_CULTO='Escola Bíblica';
+S.esc={mode:null,mes:ymd(new Date()).slice(0,7),dia:null,rows:[],cls:[],pres:[],err:null,draft:null,all:false,pw:null,cfgErr:null,supOk:false};
+let tE;
+
+const escLong=d=>{const [y,m,dd]=d.split('-');return `${+dd} de ${MESES[+m-1]} de ${y}`};
+const escByDay=d=>S.esc.rows.find(x=>x.data===d);
+const escCls=(d,k)=>S.esc.cls.find(x=>x.data===d&&x.classe===k);
+const escPr=(d,p)=>S.esc.pres.find(x=>x.data===d&&x.pessoa===p);
+const escPessoas=x=>{const s=new Set(x?.profs||[]);Object.values(x?.topicos||{}).forEach(v=>v&&s.add(v));return [...s]};
+const escTops=x=>{const t=x?.topicos||{};return [t[1]||'',t[2]||'',t[3]||'']};
+function escDomingos(){const a=[],d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-d.getDay()-56);for(let i=0;i<70;i++){a.push(ymd(d));d.setDate(d.getDate()+7)}return a}
+function escInit(){const hoje=ymd(new Date()),ds=S.esc.rows.map(r=>r.data).sort();const nx=ds.find(d=>d>=hoje)||ds[ds.length-1]||null;S.esc.dia=nx;S.esc.mes=(nx||hoje).slice(0,7)}
+
+async function loadEsc(){
+  if(!sb)return;
+  const [a,b,c]=await Promise.all([sb.from('escalas').select('*').order('data'),sb.from('escala_classes').select('*'),sb.from('escala_presenca').select('*')]);
+  const cf=await sb.from('escala_config').select('senha_hash').eq('id',1).maybeSingle();
+  if(cf.error){S.esc.cfgErr=cf.error.message}else{S.esc.cfgErr=null;S.esc.pw=cf.data?.senha_hash||null}
+  const er=a.error||b.error||c.error;
+  if(er){S.esc.err=er.message}else{S.esc.err=null;S.esc.rows=a.data;S.esc.cls=b.data;S.esc.pres=c.data;if(S.esc.mode&&!S.esc.dia)escInit()}
+  if(S.role==='esc'||S.view==='classe')render();
+}
+function liveEsc(){try{const ch=sb.channel('ebdesc');['escalas','escala_classes','escala_presenca'].forEach(t=>ch.on('postgres_changes',{event:'*',schema:'public',table:t},()=>{clearTimeout(tE);tE=setTimeout(loadEsc,300)}));ch.subscribe()}catch(e){}}
+
+/* texto para copiar / WhatsApp (emojis só aqui, na mensagem) */
+function escTexto(d){
+  const r=escByDay(d);if(!r)return '';
+  const num=['1️⃣','2️⃣','3️⃣'];
+  let t=`📖 *ESCALA · ${NOME_EBD.toUpperCase()}*\n📅 *Domingo, ${escLong(d)}*\n🕘 ${r.horario} · ${r.culto}\n`;
+  ESC_CLS.forEach(c=>{
+    const x=escCls(d,c.k);if(!x)return;
+    t+=`\n${c.emo} *${c.nome.toUpperCase()}*\n`;
+    if(x.licao)t+=`📚 Lição ${x.licao}\n`;
+    const v=escTops(x);
+    if(v[0]&&v[0]===v[1]&&v[1]===v[2])t+=`🎤 Lição inteira: ${v[0]}\n`;
+    else v.forEach((p,i)=>{if(p)t+=`${num[i]} Tópico ${i+1}: ${p}\n`});
+    if(!v.some(Boolean)&&(x.profs||[]).length)t+=`👤 ${x.profs.join(' e ')}\n`;
+    if(x.obs)t+=`📝 Obs.: ${x.obs}\n`;
+  });
+  return t+`\n🙏 Deus abençoe a todos!`;
+}
+async function escHash(v){const b=new TextEncoder().encode('ebd-esc:'+v),h=await crypto.subtle.digest('SHA-256',b);return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function escLock(){
+  if(S.esc.cfgErr)return `<div class="card"><h3>Falta ativar a senha do Superintendente</h3><p class="mut">Abra o Supabase, vá em <b>SQL Editor</b>, cole o código abaixo e clique em <b>Run</b> (só uma vez). Depois recarregue esta página.</p><p><button class="b" data-a="escSql2">${I('copy',16)} Copiar código</button> <button class="b sec" data-a="escMode" data-id="">${I('arrow-left',16)} Voltar</button></p><pre class="sql">${E(SQL_ESC_CFG)}</pre><p class="mut" style="font-size:.8rem">Detalhe técnico: ${E(S.esc.cfgErr)}</p></div>`;
+  const novo=!S.esc.pw;
+  return `<div class="es-head"><h2><span class="ci">${I('church',20)}</span> Superintendente</h2></div><div class="card es-card es-lock-card"><h3>${novo?'Crie sua senha':'Digite sua senha'}</h3><p class="mut">${novo?'Escolha uma senha para entrar como Superintendente. Depois, só será possível entrar com ela.':'Digite a senha para entrar como Superintendente.'}</p><label class="es-f"><span>${novo?'Nova senha':'Senha'}</span><input id="es-pw" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>${novo?`<label class="es-f"><span>Repita a senha</span><input id="es-pw2" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>`:''}<div class="es-act"><button class="b" data-a="escPwOk">${I('lock',16)} ${novo?'Criar senha e entrar':'Entrar'}</button><button class="b sec" data-a="escMode" data-id="">${I('arrow-left',16)} Voltar</button></div></div>`;
+}
+function escSenhaCard(){return `<div class="card es-card es-lock-card" style="max-width:none"><h3>${I('lock',17)} Trocar senha</h3><div class="es-fx" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"><label class="es-f"><span>Senha atual</span><input id="es-pa" type="password" autocomplete="off"></label><label class="es-f"><span>Nova senha</span><input id="es-pn" type="password" autocomplete="off"></label><label class="es-f"><span>Repita a nova senha</span><input id="es-pr" type="password" autocomplete="off"></label></div><div class="es-act"><button class="b" data-a="escPwChg">${I('save',16)} Salvar nova senha</button></div></div>`}
+async function escPwOk(){
+  const v=$('#es-pw')?.value||'',novo=!S.esc.pw;
+  if(novo){
+    if(v.length<4){toast('A senha precisa ter pelo menos 4 caracteres.');return}
+    if(v!==($('#es-pw2')?.value||'')){toast('As senhas não são iguais.');return}
+    const h=await escHash(v),e=(await sb.from('escala_config').insert({id:1,senha_hash:h})).error;
+    if(e){toast('Já existe uma senha ou não foi possível salvar. Tente entrar com a senha.');await loadEsc();return}
+    S.esc.pw=h;
+  }else if(await escHash(v)!==S.esc.pw){toast('Senha incorreta. Por favor, tente novamente.');const i=$('#es-pw');if(i){i.value='';i.focus()}return}
+  S.esc.supOk=true;S.esc.mode='sup';S.esc.draft=null;escInit();render();scrollTo(0,0);
+}
+async function escPwChg(){
+  const a=$('#es-pa')?.value||'',n=$('#es-pn')?.value||'',r=$('#es-pr')?.value||'';
+  if(await escHash(a)!==S.esc.pw){toast('A senha atual está incorreta.');return}
+  if(n.length<4){toast('A nova senha precisa ter pelo menos 4 caracteres.');return}
+  if(n!==r){toast('As senhas não são iguais.');return}
+  const h=await escHash(n),e=(await sb.from('escala_config').update({senha_hash:h,updated_at:new Date().toISOString()}).eq('id',1)).error;
+  if(e){toast('Não foi possível alterar: '+e.message);return}
+  S.esc.pw=h;toast('Senha alterada!');render();
+}
+async function escCopy(txt){
+  try{await navigator.clipboard.writeText(txt);toast('Texto copiado!')}
+  catch(e){const a=document.createElement('textarea');a.value=txt;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Texto copiado!')}catch(_){toast('Não deu para copiar. Selecione o texto e copie manualmente.')}a.remove()}
+}
+
+/* ---------- telas ---------- */
+function cabEsc(){return `<header>${HB()}<div class="brand">${LOGO}<b>${NOME_EBD}</b></div><span id="st" class="noprint">Salvo</span><span class="mut role">Ver escalas</span>${S.esc.mode?`<button class="b sec sm noprint" data-a="escMode" data-id="" aria-label="Trocar perfil" title="Trocar perfil">${I('users',16)}<span class="hlbl">Trocar perfil</span></button>`:''}<button class="b sec sm noprint" data-a="troca" aria-label="Trocar função" title="Trocar função">${I('repeat',16)}<span class="hlbl">Trocar função</span></button></header>`}
+function escNav(){
+  const m=S.esc.mode,sup=m==='sup';
+  const it=(id,l,ic)=>`<button class="sb-i" data-a="escGo" data-id="${id}" title="${l}">${I(ic,18)}<span class="sb-l">${l}</span></button>`;
+  if(!m||m==='lock')return `<button class="sb-i on" data-a="escGo" data-id="top" title="Ver escalas" aria-current="page">${I('calendar-days',18)}<span class="sb-l">Ver escalas</span></button>`;
+  return `<div class="sb-sec">${sup?'Superintendente':'Professor'}</div>`+it('top','Calendário','calendar-days')+(sup?it('criar','Criar escala','plus'):'')+it('met','Métricas','trophy')+(sup?it('lanc','Participação','clipboard-check')+it('senha','Trocar senha','lock'):'');
+}
+function escPick(){
+  return `<div class="es-head"><h2><span class="ci">${I('calendar-days',20)}</span> Ver escalas</h2></div><p class="mut" style="margin-bottom:1rem">Escolha como você quer acessar as escalas.</p><div class="es-pick">
+  <button data-a="escMode" data-id="prof"><i class="big">${I('book-open',26)}</i><b>Professor</b><small>Ver o calendário, a escala de cada domingo, copiar ou compartilhar no WhatsApp e acompanhar as métricas.</small></button>
+  <button data-a="escMode" data-id="sup"><i class="big">${I('church',26)}</i><b>Superintendente</b><small>Tudo do professor, mais criar e editar escalas e lançar a participação de cada domingo. Entra com senha.</small></button></div>`;
+}
+function escCal(){
+  const [y,m]=S.esc.mes.split('-').map(Number),nd=new Date(y,m,0).getDate(),off=new Date(y,m-1,1).getDay(),hoje=ymd(new Date());
+  let cells='<span></span>'.repeat(off);
+  for(let d=1;d<=nd;d++){
+    const id=`${y}-${p2(m)}-${p2(d)}`,dom=new Date(y,m-1,d).getDay()===0,tem=!!escByDay(id),sel=S.esc.dia===id;
+    const cl=`es-d${dom?' dom':''}${tem?' tem':''}${sel?' sel':''}${id===hoje?' hoje':''}`;
+    cells+=dom?`<button class="${cl}" data-a="escDia" data-id="${id}" aria-pressed="${sel}" aria-label="Domingo, ${d} de ${MESES[m-1]}, ${tem?'com escala':'sem escala'}"><span>${d}</span></button>`:`<span class="${cl}"><span>${d}</span></span>`;
+  }
+  return `<div class="card es-cal"><div class="nav"><button class="es-ib" data-a="escMes" data-id="-1" aria-label="Mês anterior">${I('chevron-left',20)}</button><h3>${MESES[m-1]} de ${y}</h3><button class="es-ib" data-a="escMes" data-id="1" aria-label="Próximo mês">${I('chevron-right',20)}</button></div>
+  <div class="es-grid">${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(x=>`<span class="dw">${x}</span>`).join('')}${cells}</div>
+  <div class="es-leg"><span><i class="r"></i>Com escala</span><span><i class="f"></i>Selecionado</span><span><i></i>Sem escala</span></div></div>`;
+}
+function escDiaCard(){
+  const d=S.esc.dia,sup=S.esc.mode==='sup';
+  if(!d)return `<div class="card es-card" id="es-dia"><div class="es-empty">${I('calendar-days',30)}<b>Selecione um domingo</b><span>Toque em um domingo do calendário para ver a escala.</span></div></div>`;
+  const r=escByDay(d),tit=`<div class="es-title"><span class="es-ico">${I('calendar-days',20)}</span><div><h3>Escala do dia ${escLong(d)}</h3>${r?`<small>${I('clipboard-list',14)} ${E(r.horario)} · ${E(r.culto)}</small>`:''}</div></div>`;
+  if(!r)return `<div class="card es-card" id="es-dia">${tit}<div class="es-empty"><b>Ainda não há escala para este domingo.</b>${sup?`<button class="b" data-a="escGo" data-id="criar">${I('plus',16)} Criar escala</button>`:''}</div></div>`;
+  const blocos=ESC_CLS.map(c=>{
+    const x=escCls(d,c.k);if(!x)return '';
+    const v=escTops(x),inteira=v[0]&&v[0]===v[1]&&v[1]===v[2];
+    let li=inteira?`<li><span class="es-k">Lição inteira</span><b>${E(v[0])}</b></li>`:v.map((p,i)=>p?`<li><span class="es-k">Tópico ${i+1}</span><b>${E(p)}</b></li>`:'').join('');
+    if(!li&&(x.profs||[]).length)li=`<li><span class="es-k">Professores</span><b>${E(x.profs.join(' e '))}</b></li>`;
+    return `<section class="es-cls"><div class="es-ch2"><span class="es-ico">${I(c.ic,20)}</span><h4>${c.nome}</h4>${x.licao?`<span class="es-pill">Lição ${x.licao}</span>`:''}</div>${li?`<ul>${li}</ul>`:''}${x.obs?`<p class="es-obs">${I('sticky-note',15)}<span>${E(x.obs)}</span></p>`:''}</section>`;
+  }).join('')||'<p class="mut">Escala sem classes preenchidas.</p>';
+  return `<div class="card es-card" id="es-dia">${tit}${blocos}<div class="es-share noprint"><h4>Copiar ou compartilhar</h4><pre class="es-txt">${E(escTexto(d))}</pre><div class="row"><button class="b sec" data-a="escCopy">${I('copy',16)} Copiar texto</button><button class="b wa" data-a="escWa">${I('message-circle',16)} Compartilhar no WhatsApp</button></div></div></div>`;
+}
+function escDraftFrom(d){
+  const r=escByDay(d),dr={data:d,horario:r?.horario||'09:00',cls:{}};
+  ESC_CLS.forEach(c=>{const x=escCls(d,c.k),v=escTops(x);dr.cls[c.k]={licao:x?.licao||'',profs:[...(x?.profs||[])],top:{1:v[0],2:v[1],3:v[2]},obs:x?.obs||''}});
+  return dr;
+}
+function escForm(){
+  const d=S.esc.dia,doms=[...new Set([...escDomingos(),...(d?[d]:[])])].sort();
+  let dr=null;if(d){if(!S.esc.draft||S.esc.draft.data!==d)S.esc.draft=escDraftFrom(d);dr=S.esc.draft}
+  const campos=`<div class="es-fx"><label class="es-f"><span>Dia (domingo)</span><select data-a="escData">${d?'':'<option value="" selected disabled>Escolha o domingo</option>'}${doms.map(x=>`<option value="${x}" ${x===d?'selected':''}>${escLong(x)}${escByDay(x)?' · com escala':''}</option>`).join('')}</select></label>
+  <label class="es-f"><span>Horário</span><input type="time" data-a="escHor" value="${dr?E(dr.horario):'09:00'}"></label>
+  <div class="es-f"><span>Culto</span><div class="es-lock">${I('lock',15)} ${ESC_CULTO}</div></div></div>`;
+  if(!dr)return `<div class="card es-card"><h3>${I('plus',17)} Criar escala</h3>${campos}</div>`;
+  const secs=ESC_CLS.map(c=>{
+    const x=dr.cls[c.k];
+    const sel=(n)=>`<label class="es-f"><span>Tópico ${n}</span><select data-a="escTop" data-c="${c.k}" data-n="${n}" ${x.profs.length?'':'disabled'}><option value="">—</option>${x.profs.map(p=>`<option ${x.top[n]===p?'selected':''}>${E(p)}</option>`).join('')}</select></label>`;
+    return `<section class="es-sec"><div class="es-ch2"><span class="es-ico">${I(c.ic,20)}</span><h4>${c.nome}</h4></div>
+    <div class="es-f"><span>Quem vai servir</span></div><div class="es-chips" style="margin-top:.4rem">${c.profs.map(p=>`<button class="es-cb" data-a="escProf" data-c="${c.k}" data-p="${E(p)}" aria-pressed="${x.profs.includes(p)}">${I('check',16)} ${E(p)}</button>`).join('')}</div>
+    <div class="es-two"><label class="es-f"><span>Lição (1 a ${ESC_LICOES})</span><select data-a="escLic" data-c="${c.k}"><option value="">—</option>${Array.from({length:ESC_LICOES},(_,i)=>`<option value="${i+1}" ${+x.licao===i+1?'selected':''}>Lição ${i+1}</option>`).join('')}</select></label>
+    <label class="es-f"><span>Lição inteira para</span><select data-a="escInt" data-c="${c.k}" ${x.profs.length?'':'disabled'}><option value="">Escolher…</option>${x.profs.map(p=>`<option>${E(p)}</option>`).join('')}</select></label></div>
+    <div class="es-tops">${sel(1)}${sel(2)}${sel(3)}</div>${x.profs.length?'':'<p class="mut" style="margin:0 0 .8rem;font-size:.85rem">Marque quem vai servir para distribuir os tópicos.</p>'}
+    <label class="es-f"><span>Observação</span><textarea data-a="escObs" data-c="${c.k}" placeholder="Opcional">${E(x.obs)}</textarea></label></section>`;
+  }).join('');
+  return `<div class="card es-card"><h3>${I('plus',17)} Criar escala</h3>${campos}${secs}<div class="es-act"><button class="b" data-a="escSave">${I('save',16)} Salvar escala</button>${escByDay(d)?`<button class="b sec" data-a="escDel" style="color:var(--bad)">${I('trash-2',16)} Excluir escala</button>`:''}</div></div>`;
+}
+function escStats(){
+  const l=[];
+  ESC_CLS.forEach(c=>c.profs.forEach(p=>{
+    let tot=0,ok=0,no=0,pen=0;
+    S.esc.cls.filter(x=>x.classe===c.k&&escPessoas(x).includes(p)).forEach(x=>{tot++;const v=escPr(x.data,p)?.cumpriu;if(v===true)ok++;else if(v===false)no++;else pen++});
+    l.push({p,c,tot,ok,no,pen});
+  }));
+  return l.sort((a,b)=>b.ok-a.ok||a.no-b.no||a.p.localeCompare(b.p));
+}
+function escMet(){
+  const l=escStats();
+  return `<div class="card es-card"><h3>${I('trophy',17)} Métricas das escalas</h3><p class="mut" style="margin-top:-.3rem">Escalas cumpridas e não cumpridas de cada irmão, em ordem de participação.</p><div class="es-mg">${l.map((s,i)=>{const dec=s.ok+s.no,pc=dec?Math.round(s.ok/dec*100):null;
+    return `<div class="card es-m${i===0&&s.ok>0?' top1':''}"><div class="top"><span class="es-rk">${i+1}</span><div class="nm"><b>${E(s.p)}</b><small>${s.c.nome}</small></div><span class="es-pc">${pc===null?'—':pc+'%'}</span></div><div class="es-nums"><div class="ok"><b>${s.ok}</b><span>Cumpridas</span></div><div class="no"><b>${s.no}</b><span>Não cumpridas</span></div><div><b>${s.pen}</b><span>A lançar</span></div></div><div class="es-bar" aria-hidden="true"><i style="width:${dec?pc:0}%"></i></div></div>`}).join('')}</div></div>`;
+}
+function escLanc(){
+  const rows=[...S.esc.rows].sort((a,b)=>b.data.localeCompare(a.data)),show=S.esc.all?rows:rows.slice(0,8);
+  const body=show.map(r=>{
+    const lin=ESC_CLS.map(c=>{const x=escCls(r.data,c.k);return x?escPessoas(x).map(p=>{const v=escPr(r.data,p)?.cumpriu;return `<div class="es-lr"><span><b>${E(p)}</b><small>${c.nome}</small></span><div class="tg"><button class="${v===true?'y':''}" data-a="escPres" data-d="${r.data}" data-p="${E(p)}" data-v="1">Participou</button><button class="${v===false?'nn':''}" data-a="escPres" data-d="${r.data}" data-p="${E(p)}" data-v="0">Não cumpriu</button></div></div>`}).join(''):''}).join('');
+    return `<div class="es-ld">Domingo, ${escLong(r.data)}</div>${lin||'<p class="mut">Sem pessoas escaladas.</p>'}`;
+  }).join('');
+  return `<div class="card es-card"><h3>${I('clipboard-check',17)} Participação por domingo</h3><p class="mut" style="margin-top:-.3rem">Atualiza sozinha pela chamada: se um professor escalado for marcado como “Faltou”, a escala dele fica como não cumprida.</p>${body||'<p class="mut">Nenhuma escala criada ainda.</p>'}${rows.length>8?`<p style="margin:1rem 0 0"><button class="b sec" data-a="escAll">${S.esc.all?'Mostrar só os mais recentes':'Mostrar todos os domingos ('+rows.length+')'}</button></p>`:''}</div>`;
+}
+function escalas(){
+  const sql=S.esc.err?`<div class="card"><h3>Falta ativar as escalas no banco de dados</h3><p class="mut">Faça isso uma única vez: abra o Supabase, vá em <b>SQL Editor</b>, cole o código abaixo e clique em <b>Run</b>. Depois recarregue esta página.</p><p><button class="b" data-a="escSql">${I('copy',16)} Copiar código</button></p><pre class="sql">${E(SQL_ESC)}</pre><p class="mut" style="font-size:.8rem">Detalhe técnico: ${E(S.esc.err)}</p></div>`:'';
+  if(S.esc.mode==='lock')return `<div class="es">${sql}${escLock()}</div>`;
+  if(!S.esc.mode)return `<div class="es">${sql}${escPick()}</div>`;
+  const sup=S.esc.mode==='sup';
+  return `<div class="es"><div class="es-head"><h2><span class="ci">${I('calendar-days',20)}</span> Escalas</h2><span class="es-chip">${I(sup?'church':'book-open',14)} ${sup?'Superintendente':'Professor'}</span></div>${sql}
+  <div class="es-top" id="es-top">${escCal()}${escDiaCard()}</div>${sup?`<div id="es-criar">${escForm()}</div>`:''}<div id="es-met">${escMet()}</div>${sup?`<div id="es-lanc">${escLanc()}</div><div id="es-senha">${escSenhaCard()}</div>`:''}</div>`;
+}
+/* chamada: professores escalados aparecem na tela da classe */
+function escChamada(c){
+  const t=String(c.nome||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const k=t.includes('jov')?'jovens':t.includes('adult')?'adultos':null;if(!k)return '';
+  const x=escCls(S.date,k),ps=x?escPessoas(x):[];if(!ps.length)return '';
+  return `<div class="card noprint es-ch"><h3>${I('clipboard-check',17)} Professores escalados</h3>${ps.map(p=>{const v=escPr(S.date,p)?.cumpriu;return `<div class="es-lr"><b>${E(p)}</b><div class="tg"><button class="${v===true?'y':''}" data-a="escPres" data-d="${S.date}" data-p="${E(p)}" data-v="1">Presente</button><button class="${v===false?'nn':''}" data-a="escPres" data-d="${S.date}" data-p="${E(p)}" data-v="0">Faltou</button></div></div>`}).join('')}<p class="mut" style="font-size:.8rem;margin:.6rem 0 0">Marcar “Faltou” registra a escala como não cumprida.</p></div>`;
+}
+
+/* ---------- ações ---------- */
+async function escPres(d,p,v){
+  const cur=escPr(d,p)?.cumpriu,row={data:d,pessoa:p,cumpriu:cur===v?null:v,updated_at:new Date().toISOString()};
+  const i=S.esc.pres.findIndex(x=>x.data===d&&x.pessoa===p);if(i>=0)S.esc.pres[i]=row;else S.esc.pres.push(row);
+  render();
+  await save(sb.from('escala_presenca').upsert(row,{onConflict:'data,pessoa'}));
+}
+async function escSave(){
+  const dr=S.esc.draft,d=dr?.data;if(!d||S.busy)return;
+  const it=ESC_CLS.map(c=>({c,x:dr.cls[c.k]})).filter(({x})=>x.profs.length||x.licao||x.obs.trim()||[1,2,3].some(n=>x.top[n]));
+  if(!it.length){toast('Preencha ao menos uma classe antes de salvar.');return}
+  S.busy=true;st('Salvando…');
+  try{
+    let e=(await sb.from('escalas').upsert({data:d,horario:dr.horario||'09:00',culto:ESC_CULTO,updated_at:new Date().toISOString()},{onConflict:'data'})).error;
+    if(!e){
+      const rows=it.map(({c,x})=>({data:d,classe:c.k,licao:x.licao?+x.licao:null,profs:x.profs,topicos:Object.fromEntries([1,2,3].filter(n=>x.top[n]).map(n=>[n,x.top[n]])),obs:x.obs.trim()||null}));
+      e=(await sb.from('escala_classes').upsert(rows,{onConflict:'data,classe'})).error;
+      const fora=ESC_CLS.map(c=>c.k).filter(k=>!it.some(i=>i.c.k===k));
+      if(!e&&fora.length)e=(await sb.from('escala_classes').delete().eq('data',d).in('classe',fora)).error;
+    }
+    if(e){st('Erro ao salvar — tente de novo',true);toast('Não foi possível salvar: '+e.message)}
+    else{st('Salvo');toast('Escala salva!');S.esc.draft=null;await loadEsc()}
+  }finally{S.busy=false}
+}
+async function escDel(){
+  const d=S.esc.dia;if(!d||!escByDay(d)||!confirm('Excluir a escala do dia '+escLong(d)+'? Isso não pode ser desfeito.'))return;
+  st('Salvando…');
+  const e=(await sb.from('escalas').delete().eq('data',d)).error||(await sb.from('escala_presenca').delete().eq('data',d)).error;
+  if(e){st('Erro ao salvar — tente de novo',true);toast('Não foi possível excluir: '+e.message)}
+  else{st('Salvo');toast('Escala excluída.');S.esc.draft=null;await loadEsc()}
+}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-a]');if(!t)return;
+  const a=t.dataset.a;if(!a.startsWith('esc'))return;
+  const id=t.dataset.id,dr=S.esc.draft;
+  if(a==='escMode'){S.esc.supOk=false;S.esc.draft=null;S.esc.mode=id==='sup'?'lock':(id||null);if(id==='prof')escInit();render();scrollTo(0,0);if(id==='sup')setTimeout(()=>{const i=$('#es-pw');if(i)i.focus()},50)}
+  else if(['escSave','escDel','escProf','escPwChg'].includes(a)&&!(S.esc.mode==='sup'&&S.esc.supOk)){return}
+  else if(a==='escPwOk'){await escPwOk()}
+  else if(a==='escPwChg'){await escPwChg()}
+  else if(a==='escSql2'){escCopy(SQL_ESC_CFG)}
+  else if(a==='escMes'){const [y,m]=S.esc.mes.split('-').map(Number),n=new Date(y,m-1+(+id),1);S.esc.mes=`${n.getFullYear()}-${p2(n.getMonth()+1)}`;render()}
+  else if(a==='escDia'){S.esc.dia=id;S.esc.draft=null;render();if(!matchMedia('(min-width:900px)').matches)setTimeout(()=>{const x=document.getElementById('es-dia');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},30)}
+  else if(a==='escGo'){const x=document.getElementById('es-'+id);if(x)x.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(a==='escCopy'){escCopy(escTexto(S.esc.dia))}
+  else if(a==='escWa'){window.open('https://wa.me/?text='+encodeURIComponent(escTexto(S.esc.dia)),'_blank','noopener')}
+  else if(a==='escSql'){escCopy(SQL_ESC)}
+  else if(a==='escAll'){S.esc.all=!S.esc.all;render()}
+  else if(a==='escProf'&&dr){const c=ESC_CLS.find(x=>x.k===t.dataset.c),x=dr.cls[c.k],p=t.dataset.p;if(x.profs.includes(p)){x.profs=x.profs.filter(q=>q!==p);[1,2,3].forEach(n=>{if(x.top[n]===p)x.top[n]=''})}else x.profs=c.profs.filter(q=>x.profs.includes(q)||q===p);render()}
+  else if(a==='escPres'){await escPres(t.dataset.d,t.dataset.p,t.dataset.v==='1')}
+  else if(a==='escSave'){await escSave()}
+  else if(a==='escDel'){await escDel()}
+});
+document.addEventListener('change',e=>{
+  const t=e.target,a=t.dataset&&t.dataset.a;if(!a||!a.startsWith('esc'))return;
+  const dr=S.esc.draft,x=dr&&dr.cls[t.dataset.c];
+  if(a==='escData'){S.esc.dia=t.value;S.esc.mes=t.value.slice(0,7);S.esc.draft=null;render()}
+  else if(a==='escHor'&&dr){dr.horario=t.value}
+  else if(a==='escLic'&&x){x.licao=t.value;render()}
+  else if(a==='escTop'&&x){x.top[t.dataset.n]=t.value;render()}
+  else if(a==='escInt'&&x&&t.value){[1,2,3].forEach(n=>x.top[n]=t.value);render()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='es-pw'||e.target.id==='es-pw2')){e.preventDefault();escPwOk()}});
+document.addEventListener('input',e=>{
+  const t=e.target,a=t.dataset&&t.dataset.a,dr=S.esc.draft;if(!dr)return;
+  if(a==='escObs')dr.cls[t.dataset.c].obs=t.value;
+  else if(a==='escHor')dr.horario=t.value;
+});
+
+/* ---------- início ---------- */
+function boot(){
+if(typeof supabase==='undefined'){app.innerHTML='<main><div class="card"><h2>Não foi possível carregar a biblioteca do banco</h2><p>Verifique a internet e recarregue a página.</p></div></main>';return}
+if(SB_URL.startsWith('COLE')){
+  app.innerHTML='<main><div class="card"><h2>Falta configurar o banco</h2><p>Abra este arquivo e preencha <b>SB_URL</b> e <b>SB_KEY</b> no começo do script com os dados do seu projeto Supabase.</p></div></main>';
+}else{
+  sb=supabase.createClient(SB_URL,SB_KEY);
+  render();load();live();loadFin();loadEsc();liveEsc();
+}
+}
+addEventListener('load',boot);
+</script>
+</body>
+</html>
