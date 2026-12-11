@@ -710,6 +710,49 @@ input:focus,select:focus,textarea:focus{background-color:rgba(255,255,255,.8)!im
   }
 }
 </style>
+<style id="ds">
+/* 1. Design tokens */
+:root{
+  --space-card:1.25rem 1.5rem;--grid-gap:1rem;--grid-min:280px;--stat-min:150px;
+  --glass-bg:var(--lg-bg);--glass-bg-strong:var(--lg-bg2);--glass-border:var(--lg-bd);
+  --glass-blur:var(--lg-blur);--glass-highlight:var(--lg-hi);
+  --shadow-ambient:0 12px 32px -14px rgba(20,33,61,.34),0 2px 8px rgba(20,33,61,.08);
+  --shadow-rim:inset 0 1px 0 var(--glass-highlight);
+  --shadow-lift:0 18px 40px -16px rgba(20,33,61,.42),0 4px 12px rgba(20,33,61,.10);
+  --state-ok:var(--ok);--state-ok-bg:var(--okb);--state-bad:var(--bad);--state-bad-bg:var(--badb);
+  --orb-opacity:.14;--ease:cubic-bezier(.22,.8,.3,1);
+  --fs-label:.72rem;--ls-label:.06em;
+}
+/* 2. Atmosfera: orbes controladas só por variável */
+body::before{opacity:calc(var(--orb-opacity) / .14 * .55)}
+@media (prefers-reduced-transparency:reduce){
+  :root{--orb-opacity:0;--glass-blur:none;--glass-bg:var(--card);--glass-bg-strong:var(--card);--glass-border:var(--line)}
+}
+/* 3. Componentes base */
+.grid{gap:var(--grid-gap);grid-template-columns:repeat(auto-fit,minmax(min(var(--grid-min),100%),1fr))}
+.grid.stats{grid-template-columns:repeat(auto-fit,minmax(min(var(--stat-min),100%),1fr))!important}
+.card,.stat{box-shadow:var(--shadow-ambient),var(--shadow-rim)}
+.card{padding:var(--space-card)}
+.card,.stat,.b,.tg{transition:transform .2s var(--ease),box-shadow .2s,border-color .2s,background-color .2s}
+@media (hover:hover){.stat:hover,.b:hover,.tg:hover{transform:translateY(-2px);box-shadow:var(--shadow-lift),var(--shadow-rim)}}
+.b:active,.tg:active{transform:scale(.98)}
+.b[aria-busy=true]{opacity:.65;cursor:progress;pointer-events:none;position:relative}
+.b[aria-busy=true]::after{content:"";width:.9em;height:.9em;margin-left:.45em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;vertical-align:-.12em;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.card,.stat,.b,.tg{transition:none}.stat:hover,.b:hover,.tg:hover,.b:active,.tg:active{transform:none}}
+/* 4. Tipografia */
+.t-page{font:600 clamp(1.5rem,3vw,2rem)/1.15 var(--serif);color:var(--ink)}
+.t-sec{font:600 1.05rem/1.3 var(--sans);color:var(--ink)}
+.t-label{font:600 var(--fs-label)/1.2 var(--sans);text-transform:uppercase;letter-spacing:var(--ls-label);color:var(--mut)}
+.t-num,.stat b,.stat strong,.money,td.num{font-variant-numeric:tabular-nums}
+/* Modal */
+.ui-ov{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:1rem;background:rgba(20,33,61,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.ui-dlg{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:calc(var(--r) + 4px);padding:1.25rem;box-shadow:var(--shadow-lift);display:grid;gap:.9rem}
+.ui-dlg p{margin:0;color:var(--ink);line-height:1.45}
+.ui-dlg input{width:100%;min-height:var(--ctl)}
+.ui-act{display:flex;gap:.6rem;justify-content:flex-end}
+</style>
+
 </head>
 <body>
 <script>addEventListener('error',function(e){var t=e.target&&e.target.src?'Não carregou: '+e.target.src:(e.message||'erro');var b=document.getElementById('errb');if(!b){b=document.createElement('div');b.id='errb';b.style.cssText='background:#b4372f;color:#fff;padding:.6rem 1rem;font:14px system-ui;position:sticky;top:0;z-index:99';document.body.prepend(b)}b.textContent='Erro: '+t},true);</script>
@@ -896,7 +939,7 @@ document.addEventListener('click', async e => {
   else if(a==='finTab'&&can.fin()){S.finTab=S.finTab===id?null:id;render()}
   else if(a==='finOk'&&can.fin()){await finConfirm()}
   else if(a==='notaAdd'&&can.fin()){const tx=($('#fnota')?.value||'').trim();if(!tx){toast('Escreva a anotação antes de salvar.');return}S.keep.fnota='';await save(sb.from('financeiro_notas').insert({texto:tx}));await loadFin()}
-  else if(a==='notaDel'&&can.fin()){if(confirm('Excluir esta anotação?')){await save(sb.from('financeiro_notas').delete().eq('id',id));await loadFin()}}
+  else if(a==='notaDel'&&can.fin()){if(await uiConfirm('Excluir esta anotação?')){await save(sb.from('financeiro_notas').delete().eq('id',id));await loadFin()}}
   else if(a==='copySql'&&can.fin()){try{await navigator.clipboard.writeText(SQL_FIN);toast('Código copiado!')}catch(e){toast('Não deu para copiar. Selecione o texto e copie manualmente.')}}
   else if(a==='copySqlPix'){try{await navigator.clipboard.writeText(SQL_PIX);toast('Código copiado! Cole no SQL Editor do Supabase.')}catch(e){toast('Não deu para copiar. Selecione o texto e copie manualmente.')}}
   else if(a==='go'){S.view=id;render();scrollTo(0,0)}
@@ -904,16 +947,16 @@ document.addEventListener('click', async e => {
   else if(a==='mark'){await setMark(id,t.dataset.f,t.dataset.v==='1')}
   else if(a==='clr'){await setMark(id,t.dataset.f,null)}
   else if(a==='addA'){addStudent()}
-  else if(a==='ren'&&can.alunos()){const s=S.stu.find(x=>x.id==id),n=prompt('Novo nome:',s.nome);if(n&&n.trim()){s.nome=n.trim();render();save(sb.from('students').update({nome:n.trim()}).eq('id',id))}}
-  else if(a==='des'&&can.alunos()){const s=S.stu.find(x=>x.id==id);if(confirm(s.ativo?'Desativar este aluno? O histórico será mantido.':'Reativar este aluno?')){s.ativo=!s.ativo;render();save(sb.from('students').update({ativo:s.ativo}).eq('id',id))}}
-  else if(a==='obs'&&can.alunos()){const s=S.stu.find(x=>x.id==id),n=prompt('Observações:',s.obs||'');if(n!==null){s.obs=n;render();save(sb.from('students').update({obs:n}).eq('id',id))}}
-  else if(a==='newC'&&can.classes()){const n=prompt('Nome da nova classe:');if(n&&n.trim()){const ic=prompt('Ícone (um emoji):','📖')||'📖',ds=prompt('Descrição (opcional):')||null;await save(sb.from('classes').insert({nome:n.trim(),icone:ic,descricao:ds}));load()}}
-  else if(a==='edC'&&can.classes()){const c=S.cls.find(x=>x.id==id),n=prompt('Nome:',c.nome);if(n&&n.trim()){const ic=prompt('Ícone:',c.icone)||c.icone,ds=prompt('Descrição:',c.descricao||'');await save(sb.from('classes').update({nome:n.trim(),icone:ic,descricao:ds}).eq('id',id));load()}}
-  else if(a==='delC'&&can.classes()){const c=S.cls.find(x=>x.id==id);if(confirm(c.ativo?'Desativar a classe? Os registros antigos serão mantidos.':'Reativar a classe?')){await save(sb.from('classes').update({ativo:!c.ativo}).eq('id',id));load()}}
-  else if(a==='del'){const s=S.stu.find(x=>x.id==id);if(s&&confirm('Excluir o aluno '+s.nome+'? Os totais dos domingos já registrados são mantidos.')){S.stu=S.stu.filter(x=>x.id!=id);render();save(sb.from('students').update({excluido:true,ativo:false}).eq('id',id))}}
-  else if(a==='delD'&&can.geral()){if(confirm('Excluir TODOS os registros do domingo '+fd(id)+'? Isso não pode ser desfeito.')){await save(sb.from('records').delete().eq('data',id));await save(sb.from('class_sundays').delete().eq('data',id));await save(sb.from('domingos').delete().eq('data',id));load()}}
+  else if(a==='ren'&&can.alunos()){const s=S.stu.find(x=>x.id==id),n=await uiPrompt('Novo nome:',s.nome);if(n&&n.trim()){s.nome=n.trim();render();save(sb.from('students').update({nome:n.trim()}).eq('id',id))}}
+  else if(a==='des'&&can.alunos()){const s=S.stu.find(x=>x.id==id);if(await uiConfirm(s.ativo?'Desativar este aluno? O histórico será mantido.':'Reativar este aluno?')){s.ativo=!s.ativo;render();save(sb.from('students').update({ativo:s.ativo}).eq('id',id))}}
+  else if(a==='obs'&&can.alunos()){const s=S.stu.find(x=>x.id==id),n=await uiPrompt('Observações:',s.obs||'');if(n!==null){s.obs=n;render();save(sb.from('students').update({obs:n}).eq('id',id))}}
+  else if(a==='newC'&&can.classes()){const n=await uiPrompt('Nome da nova classe:');if(n&&n.trim()){const ic=await uiPrompt('Ícone (um emoji):','📖')||'📖',ds=await uiPrompt('Descrição (opcional):')||null;await save(sb.from('classes').insert({nome:n.trim(),icone:ic,descricao:ds}));load()}}
+  else if(a==='edC'&&can.classes()){const c=S.cls.find(x=>x.id==id),n=await uiPrompt('Nome:',c.nome);if(n&&n.trim()){const ic=await uiPrompt('Ícone:',c.icone)||c.icone,ds=await uiPrompt('Descrição:',c.descricao||'');await save(sb.from('classes').update({nome:n.trim(),icone:ic,descricao:ds}).eq('id',id));load()}}
+  else if(a==='delC'&&can.classes()){const c=S.cls.find(x=>x.id==id);if(await uiConfirm(c.ativo?'Desativar a classe? Os registros antigos serão mantidos.':'Reativar a classe?')){await save(sb.from('classes').update({ativo:!c.ativo}).eq('id',id));load()}}
+  else if(a==='del'){const s=S.stu.find(x=>x.id==id);if(s&&await uiConfirm('Excluir o aluno '+s.nome+'? Os totais dos domingos já registrados são mantidos.')){S.stu=S.stu.filter(x=>x.id!=id);render();save(sb.from('students').update({excluido:true,ativo:false}).eq('id',id))}}
+  else if(a==='delD'&&can.geral()){if(await uiConfirm('Excluir TODOS os registros do domingo '+fd(id)+'? Isso não pode ser desfeito.')){await save(sb.from('records').delete().eq('data',id));await save(sb.from('class_sundays').delete().eq('data',id));await save(sb.from('domingos').delete().eq('data',id));load()}}
   else if(a==='sem'&&S.role==='pastor'){await save(sb.from('domingos').upsert({data:S.date,sem_aula:!semAula(S.date)},{onConflict:'data'}));load()}
-  else if(a==='subC'&&can.classes()){const n=prompt('Nome da subclasse:');if(n&&n.trim()){const ic=prompt('Ícone (um emoji):','📖')||'📖';await save(sb.from('classes').insert({nome:n.trim(),icone:ic,parent_id:id}));load()}}
+  else if(a==='subC'&&can.classes()){const n=await uiPrompt('Nome da subclasse:');if(n&&n.trim()){const ic=await uiPrompt('Ícone (um emoji):','📖')||'📖';await save(sb.from('classes').insert({nome:n.trim(),icone:ic,parent_id:id}));load()}}
   else if(a==='hist'){S.date=id;S.view=can.geral()?'geral':'classe';render()}
   else if(a==='print'){window.print()}
 });
@@ -1228,7 +1271,7 @@ async function devPwChange(){
   if(e){toast('Não deu para salvar a senha.');return}
   DEV.hash=h;toast('Senha alterada com sucesso.');render();
 }
-document.addEventListener('click',e=>{
+document.addEventListener('click',async e=>{
   const t=e.target.closest('[data-d]');if(!t||!DEV.ok||S.role!=='dev')return;
   const d=t.dataset.d,id=t.dataset.id,tp=t.dataset.t;
   if(d==='tab'){DEV.tab=id;SB.open=false;render();scrollTo(0,0)}
@@ -1239,8 +1282,8 @@ document.addEventListener('click',e=>{
   else if(d==='fotoDel')devUp(tp,id,{foto:null});
   else if(d==='tog'){const o=devObj(tp,id);if(o)devUp(tp,id,{ativo:!o.ativo})}
   else if(d==='del'){const o=devObj(tp,id);if(!o)return;
-    if(tp==='al'){if(confirm('Excluir o aluno '+o.nome+'? Os totais dos domingos já registrados são mantidos.')){S.stu=S.stu.filter(x=>x.id!=id);render();save(sb.from('students').update({excluido:true,ativo:false}).eq('id',id))}}
-    else if(tp==='eq'){if(confirm('Remover '+o.nome+' da equipe?')){DEV.pes=DEV.pes.filter(x=>x.id!=id);render();save(sb.from('pessoas').delete().eq('id',id))}}}
+    if(tp==='al'){if(await uiConfirm('Excluir o aluno '+o.nome+'? Os totais dos domingos já registrados são mantidos.')){S.stu=S.stu.filter(x=>x.id!=id);render();save(sb.from('students').update({excluido:true,ativo:false}).eq('id',id))}}
+    else if(tp==='eq'){if(await uiConfirm('Remover '+o.nome+' da equipe?')){DEV.pes=DEV.pes.filter(x=>x.id!=id);render();save(sb.from('pessoas').delete().eq('id',id))}}}
   else if(d==='sqlcopy'){navigator.clipboard.writeText(SQL_DEV).then(()=>toast('Código copiado.'),()=>toast('Não deu para copiar. Selecione o texto e copie.'))}
 });
 document.addEventListener('change',e=>{
@@ -1313,7 +1356,7 @@ async function finConfirm(){
   const v=moneyF($('#fvalor')?.value),d=($('#fdesc')?.value||'').trim();
   if(!(v>0)){toast('Informe um valor válido.');return}
   const sai=S.finForm==='sai';
-  if(sai&&v>saldoAtual()&&!confirm('O valor da saída é maior que o saldo atual. Registrar mesmo assim?'))return;
+  if(sai&&v>saldoAtual()&&!await uiConfirm('O valor da saída é maior que o saldo atual. Registrar mesmo assim?'))return;
   S.busy=true;
   try{S.finForm=null;S.keep={};await save(sb.from('financeiro').insert({tipo:sai?'saida':'entrada',valor:sai?-v:v,descricao:d||null}));await loadFin()}
   finally{S.busy=false}
@@ -1600,7 +1643,7 @@ async function escSave(){
   }finally{S.busy=false}
 }
 async function escDel(){
-  const d=S.esc.dia;if(!d||!escByDay(d)||!confirm('Excluir a escala do dia '+escLong(d)+'? Isso não pode ser desfeito.'))return;
+  const d=S.esc.dia;if(!d||!escByDay(d)||!await uiConfirm('Excluir a escala do dia '+escLong(d)+'? Isso não pode ser desfeito.'))return;
   st('Salvando…');
   const e=(await sb.from('escalas').delete().eq('data',d)).error||(await sb.from('escala_presenca').delete().eq('data',d)).error;
   if(e){st('Erro ao salvar — tente de novo',true);toast('Não foi possível excluir: '+e.message)}
@@ -1654,6 +1697,45 @@ if(SB_URL.startsWith('COLE')){
 }
 }
 addEventListener('load',boot);
+</script>
+<script>
+/* Modal leve no lugar de prompt()/confirm() */
+function uiDialog(msg,def,isPrompt){return new Promise(res=>{
+  const back=document.activeElement,ov=document.createElement('div');ov.className='ui-ov';
+  ov.innerHTML='<div class="ui-dlg" role="dialog" aria-modal="true"><p></p>'+(isPrompt?'<input type="text">':'')+'<div class="ui-act"><button class="b" data-x="0">Cancelar</button><button class="b pri" data-x="1">OK</button></div></div>';
+  ov.querySelector('p').textContent=msg;const inp=ov.querySelector('input');if(inp)inp.value=def??'';
+  const done=ok=>{ov.remove();document.removeEventListener('keydown',kd,true);if(back&&back.focus)back.focus({preventScroll:true});res(isPrompt?(ok?inp.value:null):ok)};
+  const kd=e=>{if(e.key==='Escape'){e.stopPropagation();done(false)}else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();done(true)}};
+  ov.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-x]');if(b)done(b.dataset.x==='1');else if(e.target===ov)done(false)});
+  document.addEventListener('keydown',kd,true);document.body.appendChild(ov);(inp||ov.querySelector('[data-x="1"]')).focus();if(inp)inp.select();
+})}
+const uiConfirm=m=>uiDialog(m,null,false),uiPrompt=(m,d)=>uiDialog(m,d,true);
+
+/* Trava contra clique duplo: desabilita o botão até o Supabase responder */
+const LOCK=new Set(['addA','newC','subC','edC','delC','notaAdd','notaDel','del','delD','des','ren','obs','finOk','escSave','escDel']);
+let PEND=0;const busyBtns=new Set();
+function unlockAll(){busyBtns.forEach(b=>{b.disabled=false;b.removeAttribute('aria-busy')});busyBtns.clear()}
+const _save=save;save=async function(p){PEND++;try{return await _save(p)}finally{if(--PEND===0)setTimeout(()=>{if(!PEND)unlockAll()},60)}};
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-a]');if(!t||!LOCK.has(t.dataset.a))return;
+  if(t.getAttribute('aria-busy')==='true'){e.stopImmediatePropagation();e.preventDefault();return}
+  t.setAttribute('aria-busy','true');t.disabled=true;busyBtns.add(t);
+  setTimeout(()=>{if(!PEND)unlockAll()},400);setTimeout(unlockAll,10000);
+},true);
+
+/* render() preserva o foco e a seleção do campo ativo */
+const _render=render;render=function(){
+  const a=document.activeElement,id=a&&a.id;let ss,se;try{ss=a.selectionStart;se=a.selectionEnd}catch(_){}
+  const r=_render.apply(this,arguments);
+  if(id){const n=document.getElementById(id);if(n&&n!==document.activeElement){n.focus({preventScroll:true});try{if(ss!=null)n.setSelectionRange(ss,se)}catch(_){}}}
+  return r};
+
+/* Service Worker: cache dos ativos + fila offline */
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+  addEventListener('online',()=>navigator.serviceWorker.controller?.postMessage('flush'));
+  navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='queued')toast('Sem sinal: salvo no aparelho, será enviado quando a conexão voltar.');else if(e.data?.type==='flushed'&&e.data.n)toast(e.data.n+' registro(s) pendente(s) enviados.')});
+}
 </script>
 </body>
 </html>
