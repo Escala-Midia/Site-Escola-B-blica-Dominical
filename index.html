@@ -755,6 +755,461 @@ body::before{opacity:calc(var(--orb-opacity) / .14 * .55)}
 .ui-act{display:flex;gap:.6rem;justify-content:flex-end}
 </style>
 
+
+<style id="ebd-ux-engine">
+/* =====================================================================
+   MOTOR UX & PERFORMANCE — FLUXO 0ms, PULSO NEON, CAMADA ESCURA,
+   FÍSICA ELÁSTICA, EXPANSÃO NO EIXO E BARRA DE COMANDO / ASSISTENTE
+   ===================================================================== */
+
+/* 1. FLUXO INSTANTÂNEO (0ms) no fluxo principal */
+*, *::before, *::after {
+  transition-duration: 0ms !important;
+  animation-duration: 0ms !important;
+  animation-delay: 0ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* 2. PULSO NEON AO SALVAR / CONFIRMAR (anima brilho e escala sem alterar rótulo) */
+@keyframes btnPulseNeon {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(0, 255, 163, 0.92), inset 0 0 0 1px rgba(0, 255, 163, 0.95);
+    border-color: #00ffa3 !important;
+  }
+  38% {
+    transform: scale(1.048);
+    box-shadow: 0 0 24px 6px rgba(0, 255, 163, 0.62), 0 0 46px 12px rgba(16, 185, 129, 0.30), inset 0 0 14px rgba(0, 255, 163, 0.45);
+    border-color: #00ffa3 !important;
+  }
+  72% {
+    transform: scale(0.985);
+    box-shadow: 0 0 14px 3px rgba(0, 255, 163, 0.36), inset 0 0 6px rgba(0, 255, 163, 0.25);
+    border-color: #00ffa3 !important;
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(0, 255, 163, 0);
+  }
+}
+.btn-pulse-neon {
+  animation-name: btnPulseNeon !important;
+  animation-duration: 620ms !important;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+  animation-fill-mode: both !important;
+  position: relative;
+  z-index: 3;
+}
+
+/* 3. CAMADA ESCURA rgba(2, 4, 3, 0.84) em overlays, modais e fundo de foco */
+.ui-ov,
+.sb-ov,
+.axis-backdrop,
+.cmd-backdrop {
+  background: rgba(2, 4, 3, 0.84) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+/* 4. FÍSICA ELÁSTICA NO FIM DE LISTA (Rubber-band + mola via rAF) */
+html, body {
+  overscroll-behavior-y: contain;
+}
+main.elastic-surface,
+.tw.elastic-surface,
+.es-txt.elastic-surface,
+#dv-list.elastic-surface,
+.cmd-body.elastic-surface {
+  will-change: transform;
+}
+
+/* 5. EXPANSÃO CONTÍNUA NO PRÓPRIO EIXO */
+.card, .stat {
+  position: relative;
+}
+.axis-exp-btn {
+  position: absolute;
+  top: .65rem;
+  right: .65rem;
+  z-index: 4;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid rgba(34, 56, 107, .16);
+  background: rgba(255, 255, 255, .72);
+  color: var(--ink2);
+  cursor: pointer;
+  opacity: .72;
+}
+.axis-exp-btn:hover {
+  opacity: 1;
+  border-color: var(--gold);
+  background: #fff;
+}
+.card.saldo .axis-exp-btn {
+  background: rgba(255, 255, 255, .14);
+  border-color: rgba(227, 194, 122, .38);
+  color: var(--gold2);
+  opacity: .9;
+}
+.card.saldo .axis-exp-btn:hover {
+  background: rgba(255, 255, 255, .24);
+}
+.stat .axis-exp-btn {
+  top: .45rem;
+  right: .45rem;
+  width: 28px;
+  height: 28px;
+}
+.axis-placeholder {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+.axis-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+}
+.axis-expanded {
+  position: fixed !important;
+  z-index: 170 !important;
+  margin: 0 !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  transform-origin: center center !important;
+  box-shadow: 0 28px 70px -12px rgba(0, 0, 0, .65), 0 0 0 1px rgba(227, 194, 122, .42) !important;
+  padding-top: 2.6rem !important;
+}
+.axis-expanded:not(.saldo) {
+  background: #ffffff !important;
+  color: var(--ink) !important;
+}
+.axis-close-btn {
+  position: sticky;
+  top: -1.8rem;
+  float: right;
+  margin-top: -1.8rem;
+  z-index: 10;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid rgba(34, 56, 107, .22);
+  background: #fff;
+  color: var(--ink);
+  font: 700 1.05rem var(--sans);
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, .18);
+}
+.axis-close-btn:hover {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+.card.saldo .axis-close-btn {
+  background: rgba(20, 33, 61, .92);
+  color: #fff;
+  border-color: rgba(227, 194, 122, .45);
+}
+.axis-extra {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(34, 56, 107, .16);
+  text-align: left;
+}
+.card.saldo .axis-extra {
+  border-top-color: rgba(255, 255, 255, .18);
+  color: #eef3ff;
+}
+.axis-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: .6rem;
+  margin-bottom: .9rem;
+}
+.axis-kpi {
+  padding: .7rem .8rem;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, .09);
+  border: 1px solid rgba(255, 255, 255, .16);
+}
+.axis-expanded:not(.saldo) .axis-kpi {
+  background: var(--bg);
+  border-color: var(--line);
+}
+.axis-kpi small {
+  display: block;
+  font: 600 .7rem var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  opacity: .78;
+}
+.axis-kpi strong {
+  display: block;
+  font: 600 1.2rem var(--serif);
+  margin-top: .2rem;
+}
+.axis-list {
+  display: grid;
+  gap: .45rem;
+}
+.axis-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .6rem .75rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .07);
+  border: 1px solid rgba(255, 255, 255, .12);
+  font-size: .88rem;
+}
+.axis-expanded:not(.saldo) .axis-row {
+  background: #f8faff;
+  border-color: var(--line);
+}
+
+/* 6. BARRA DE COMANDO RÁPIDA (/agenda, /escalas, /avisos, /chat, /disponibilidade, /ranking, /perfil) & ASSISTENTE */
+.cmd-bar-wrap {
+  max-width: none;
+  padding: .65rem var(--gx) 0;
+}
+.cmd-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .78), rgba(255, 255, 255, .48));
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  backdrop-filter: blur(16px) saturate(1.6);
+  border: 1px solid var(--lg-bd);
+  border-radius: 14px;
+  padding: .55rem .7rem;
+  box-shadow: var(--sh-sm), inset 0 1px 0 var(--lg-hi);
+}
+.cmd-input-row {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.cmd-ico {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--ink2);
+  color: var(--gold2);
+  flex: none;
+}
+.cmd-input {
+  flex: 1;
+  min-width: 0;
+  height: 40px !important;
+  border: 1px solid rgba(34, 56, 107, .18) !important;
+  background: rgba(255, 255, 255, .82) !important;
+  border-radius: 10px !important;
+  padding: 0 .8rem !important;
+  font: 500 .9rem var(--sans) !important;
+}
+.cmd-chips {
+  display: flex;
+  gap: .35rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 1px;
+}
+.cmd-chips::-webkit-scrollbar {
+  display: none;
+}
+.cmd-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  min-height: 30px;
+  padding: 0 .65rem;
+  border-radius: 999px;
+  border: 1px solid rgba(34, 56, 107, .16);
+  background: rgba(255, 255, 255, .72);
+  color: var(--ink2);
+  font: 600 .78rem var(--sans);
+  cursor: pointer;
+}
+.cmd-chip:hover, .cmd-chip.on {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+.cmd-ac {
+  position: absolute;
+  left: .7rem;
+  right: .7rem;
+  top: calc(100% + 4px);
+  z-index: 90;
+  background: #fff;
+  border: 1px solid var(--line2);
+  border-radius: 12px;
+  padding: .35rem;
+  box-shadow: 0 18px 40px -12px rgba(15, 23, 42, .35);
+  display: grid;
+  gap: .2rem;
+}
+.cmd-ac-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+  width: 100%;
+  min-height: 42px;
+  padding: .45rem .75rem;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 .9rem var(--sans);
+  text-align: left;
+  cursor: pointer;
+}
+.cmd-ac-item:hover, .cmd-ac-item.sel {
+  background: var(--pri2);
+}
+.cmd-ac-item code {
+  font: 700 .85rem ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--ink2);
+  background: rgba(34, 56, 107, .09);
+  padding: .15rem .45rem;
+  border-radius: 6px;
+}
+
+/* Modal / Painel do Assistente Integrado */
+.cmd-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 180;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+.cmd-modal {
+  width: min(760px, 100%);
+  max-height: 86dvh;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid rgba(227, 194, 122, .45);
+  border-radius: 16px;
+  box-shadow: 0 28px 70px -12px rgba(0, 0, 0, .7);
+  overflow: hidden;
+}
+.cmd-mhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .9rem 1.1rem;
+  background: linear-gradient(135deg, #14213d, #22386b);
+  color: #fff;
+  border-bottom: 1px solid rgba(227, 194, 122, .25);
+}
+.cmd-mhead h3 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  font: 600 1.05rem var(--serif);
+}
+.cmd-mclose {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, .24);
+  background: rgba(255, 255, 255, .08);
+  color: #fff;
+  font: 700 1rem var(--sans);
+  cursor: pointer;
+}
+.cmd-mclose:hover {
+  background: rgba(255, 255, 255, .2);
+}
+.cmd-mtabs {
+  display: flex;
+  gap: .35rem;
+  padding: .55rem .9rem;
+  background: #f5f7fc;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.cmd-mtabs::-webkit-scrollbar {
+  display: none;
+}
+.cmd-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem 1.1rem;
+  display: grid;
+  gap: .8rem;
+  align-content: start;
+}
+.cmd-mfoot {
+  display: flex;
+  gap: .5rem;
+  padding: .75rem .9rem;
+  background: #f8faff;
+  border-top: 1px solid var(--line);
+}
+.cmd-mfoot input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+}
+.chat-msg {
+  padding: .75rem .9rem;
+  border-radius: 12px;
+  line-height: 1.48;
+  font-size: .92rem;
+}
+.chat-msg.user {
+  background: var(--ink2);
+  color: #fff;
+  margin-left: auto;
+  max-width: 85%;
+}
+.chat-msg.bot {
+  background: #f3f6fc;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  max-width: 94%;
+}
+.chat-msg.bot strong {
+  color: var(--ink2);
+}
+.disp-grid {
+  display: grid;
+  gap: .55rem;
+}
+.disp-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  flex-wrap: wrap;
+  padding: .7rem .85rem;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: #fbfcff;
+}
+@media print {
+  .cmd-bar-wrap, .axis-exp-btn, .axis-backdrop, .cmd-backdrop {
+    display: none !important;
+  }
+}
+</style>
 </head>
 <body>
 <script>addEventListener('error',function(e){var t=e.target&&e.target.src?'Não carregou: '+e.target.src:(e.message||'erro');var b=document.getElementById('errb');if(!b){b=document.createElement('div');b.id='errb';b.style.cssText='background:#b4372f;color:#fff;padding:.6rem 1rem;font:14px system-ui;position:sticky;top:0;z-index:99';document.body.prepend(b)}b.textContent='Erro: '+t},true);</script>
@@ -1738,6 +2193,952 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   addEventListener('online',()=>navigator.serviceWorker.controller?.postMessage('flush'));
   navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='queued')toast('Sem sinal: salvo no aparelho, será enviado quando a conexão voltar.');else if(e.data?.type==='flushed'&&e.data.n)toast(e.data.n+' registro(s) pendente(s) enviados.')});
 }
+</script>
+
+<div id="ux-layer"></div>
+<script id="ebd-ux-script">
+/* =====================================================================
+   MOTOR UX INTEGRADO — EBD
+   1. Pulso neon ao salvar/confirmar (sem alterar o rótulo para "Salvo")
+   2. Camada escura rgba(2, 4, 3, 0.84) nos overlays, modais e foco
+   3. Física elástica no fim de lista (rubber-band + retorno com mola)
+   4. Expansão contínua no próprio eixo com botão ✕ ou toque fora
+   5. Fluxo 0ms + Barra de Comando Rápida (/agenda, /escalas, /avisos,
+      /chat, /disponibilidade, /ranking, /perfil) + Assistente integrado
+   ===================================================================== */
+(function(){
+  'use strict';
+
+  /* ---------- 1. PULSO NEON AO SALVAR / CONFIRMAR (PRESERVANDO RÓTULO) ---------- */
+  let pulseSpec = null;
+  let pulseUntil = 0;
+
+  function triggerNeonPulse(btn) {
+    if (!btn || !btn.nodeType) return;
+    pulseSpec = {
+      a: btn.getAttribute('data-a') || '',
+      id: btn.getAttribute('data-id') || '',
+      d: btn.getAttribute('data-d') || '',
+      cmd: btn.getAttribute('data-cmd') || '',
+      text: btn.textContent.trim()
+    };
+    pulseUntil = Date.now() + 660;
+    btn.classList.remove('btn-pulse-neon');
+    void btn.offsetWidth;
+    btn.classList.add('btn-pulse-neon');
+    setTimeout(() => {
+      if (btn && btn.classList) btn.classList.remove('btn-pulse-neon');
+    }, 660);
+  }
+
+  function reapplyNeonPulseIfActive() {
+    if (!pulseSpec || Date.now() > pulseUntil) return;
+    const candidates = [...document.querySelectorAll('button, .b, .es-cb')];
+    const match = candidates.find(b => {
+      if (pulseSpec.cmd && b.getAttribute('data-cmd') === pulseSpec.cmd) return true;
+      if (pulseSpec.a && b.getAttribute('data-a') === pulseSpec.a &&
+          (b.getAttribute('data-id') || '') === pulseSpec.id) return true;
+      if (pulseSpec.d && b.getAttribute('data-d') === pulseSpec.d &&
+          (b.getAttribute('data-id') || '') === pulseSpec.id) return true;
+      return pulseSpec.text && b.textContent.trim() === pulseSpec.text;
+    });
+    if (match) {
+      match.classList.remove('btn-pulse-neon');
+      void match.offsetWidth;
+      match.classList.add('btn-pulse-neon');
+    }
+  }
+
+  const PULSE_ACTIONS = new Set([
+    'addA','finOk','escSave','notaAdd','newC','edC','ren','obs',
+    'escPwChg','escPwOk','pwOk','copySql','copySqlPix','escCopy',
+    'escSql','escSql2','sem','mark','escPres'
+  ]);
+  const PULSE_DEV_ACTIONS = new Set(['add','cadd','pw','sqlcopy','tog']);
+
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('button, .b');
+    if (!btn) return;
+    const a = btn.getAttribute('data-a');
+    const d = btn.getAttribute('data-d');
+    const cmd = btn.getAttribute('data-cmd');
+    if ((a && PULSE_ACTIONS.has(a)) || (d && PULSE_DEV_ACTIONS.has(d)) ||
+        (cmd && ['avisoAdd','dispToggle','chatSend'].includes(cmd))) {
+      triggerNeonPulse(btn);
+    }
+  }, true);
+
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const id = e.target && e.target.id;
+    const map = {
+      nome: '[data-a="addA"]',
+      fvalor: '[data-a="finOk"]',
+      fdesc: '[data-a="finOk"]',
+      pw: '[data-a="pwOk"]',
+      'es-pw': '[data-a="escPwOk"]',
+      'es-pw2': '[data-a="escPwOk"]',
+      'dv-nome': '[data-d="add"]',
+      'dv-cnome': '[data-d="cadd"]'
+    };
+    if (id && map[id]) {
+      const b = document.querySelector(map[id]);
+      if (b) triggerNeonPulse(b);
+    }
+  }, true);
+
+  /* ---------- 2. FÍSICA ELÁSTICA NO FIM DE LISTA (RUBBER-BAND + MOLA) ---------- */
+  const elasticState = new WeakMap();
+
+  function getElasticState(el) {
+    let st = elasticState.get(el);
+    if (!st) {
+      st = { y: 0, v: 0, raf: 0, dragging: false, startY: 0, lastY: 0, wheelTimer: 0 };
+      elasticState.set(el, st);
+    }
+    return st;
+  }
+
+  function rubberBand(delta, dim) {
+    const c = 0.55;
+    const d = Math.max(dim || 320, 220);
+    const sign = delta < 0 ? -1 : 1;
+    const abs = Math.abs(delta);
+    return sign * ((c * abs * d) / (d + c * abs));
+  }
+
+  function applyElasticY(el, y) {
+    if (Math.abs(y) < 0.05) {
+      el.style.transform = '';
+      el.classList.remove('elastic-surface');
+    } else {
+      el.classList.add('elastic-surface');
+      el.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+    }
+  }
+
+  function springBack(el) {
+    const st = getElasticState(el);
+    if (st.raf) cancelAnimationFrame(st.raf);
+    let lastT = performance.now();
+    const stiffness = 270;
+    const damping = 27;
+
+    function step(now) {
+      if (st.dragging) return;
+      const dt = Math.min((now - lastT) / 1000, 0.032);
+      lastT = now;
+      const force = -stiffness * st.y - damping * st.v;
+      st.v += force * dt;
+      st.y += st.v * dt;
+
+      if (Math.abs(st.y) < 0.25 && Math.abs(st.v) < 1.2) {
+        st.y = 0;
+        st.v = 0;
+        st.raf = 0;
+        applyElasticY(el, 0);
+        return;
+      }
+      applyElasticY(el, st.y);
+      st.raf = requestAnimationFrame(step);
+    }
+    st.raf = requestAnimationFrame(step);
+  }
+
+  function findElasticTarget(target) {
+    if (!target || !(target instanceof Element)) return null;
+    if (target.closest('.axis-expanded, .ui-ov, .sb')) return null;
+    const inner = target.closest('.cmd-body, #dv-list, .es-txt');
+    if (inner && inner.scrollHeight > inner.clientHeight + 2) return inner;
+    const main = document.querySelector('main');
+    return main || null;
+  }
+
+  function atScrollEdge(el, dy) {
+    if (el.tagName === 'MAIN') {
+      const topEdge = window.scrollY <= 1 && dy > 0;
+      const docH = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+      const bottomEdge = (window.scrollY + window.innerHeight >= docH - 2) && dy < 0;
+      return topEdge || bottomEdge;
+    }
+    const topEdge = el.scrollTop <= 1 && dy > 0;
+    const bottomEdge = (el.scrollTop + el.clientHeight >= el.scrollHeight - 2) && dy < 0;
+    return topEdge || bottomEdge;
+  }
+
+  let activeTouchEl = null;
+
+  document.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) return;
+    const el = findElasticTarget(e.target);
+    if (!el) return;
+    const st = getElasticState(el);
+    if (st.raf) { cancelAnimationFrame(st.raf); st.raf = 0; }
+    st.dragging = true;
+    st.startY = e.touches[0].clientY;
+    st.lastY = st.startY;
+    activeTouchEl = el;
+  }, { passive: true });
+
+  document.addEventListener('touchmove', e => {
+    if (!activeTouchEl || e.touches.length !== 1) return;
+    const el = activeTouchEl;
+    const st = getElasticState(el);
+    if (!st.dragging) return;
+    const curY = e.touches[0].clientY;
+    const dy = curY - st.lastY;
+    st.lastY = curY;
+
+    if (st.y !== 0 || atScrollEdge(el, dy)) {
+      const raw = st.y + dy * 0.85;
+      const dim = el.tagName === 'MAIN' ? window.innerHeight * 0.45 : el.clientHeight * 0.5;
+      // Inverte para aproximar deslocamento acumulado e aplica curva amortecida
+      st.y = rubberBand(raw * 1.45, dim);
+      applyElasticY(el, st.y);
+    }
+  }, { passive: true });
+
+  function endElasticTouch() {
+    if (!activeTouchEl) return;
+    const el = activeTouchEl;
+    activeTouchEl = null;
+    const st = getElasticState(el);
+    st.dragging = false;
+    if (Math.abs(st.y) > 0.1) springBack(el);
+  }
+  document.addEventListener('touchend', endElasticTouch, { passive: true });
+  document.addEventListener('touchcancel', endElasticTouch, { passive: true });
+
+  document.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaY) < 2) return;
+    const el = findElasticTarget(e.target);
+    if (!el) return;
+    const dy = -e.deltaY;
+    const st = getElasticState(el);
+    if (st.y !== 0 || atScrollEdge(el, dy)) {
+      if (st.raf) { cancelAnimationFrame(st.raf); st.raf = 0; }
+      const dim = el.tagName === 'MAIN' ? window.innerHeight * 0.42 : el.clientHeight * 0.48;
+      st.y = rubberBand((st.y + dy * 0.45) * 1.25, dim);
+      applyElasticY(el, st.y);
+      clearTimeout(st.wheelTimer);
+      st.wheelTimer = setTimeout(() => springBack(el), 110);
+    }
+  }, { passive: true });
+
+  /* ---------- 3. EXPANSÃO CONTÍNUA NO PRÓPRIO EIXO ---------- */
+  const AXIS = {
+    card: null,
+    placeholder: null,
+    backdrop: null,
+    origStyle: ''
+  };
+
+  function buildAxisExtra(card) {
+    // 1. Cartão Carteira (.card.saldo)
+    if (card.classList.contains('saldo')) {
+      const ofertas = S.fin.filter(x => x.tipo === 'oferta').reduce((a, x) => a + (+x.valor || 0), 0);
+      const entradas = S.fin.filter(x => x.tipo === 'entrada').reduce((a, x) => a + (+x.valor || 0), 0);
+      const saidas = S.fin.filter(x => x.tipo === 'saida').reduce((a, x) => a + Math.abs(+x.valor || 0), 0);
+      const ultimas = S.fin.slice(0, 6);
+      return `<div class="axis-extra">
+        <div class="axis-kpis">
+          <div class="axis-kpi"><small>Ofertas das classes</small><strong>${BRL(ofertas)}</strong></div>
+          <div class="axis-kpi"><small>Entradas avulsas</small><strong>${BRL(entradas)}</strong></div>
+          <div class="axis-kpi"><small>Saídas registradas</small><strong>${BRL(saidas)}</strong></div>
+        </div>
+        <div style="font:600 .82rem var(--sans);text-transform:uppercase;letter-spacing:.05em;opacity:.8;margin-bottom:.5rem">Últimas movimentações da Carteira</div>
+        <div class="axis-list">
+          ${ultimas.length ? ultimas.map(m => {
+            const v = +m.valor || 0;
+            const label = m.tipo === 'oferta' ? 'Oferta EBD' : (m.descricao || (m.tipo === 'entrada' ? 'Entrada' : 'Saída'));
+            return `<div class="axis-row"><span>${E(label)}</span><b>${v < 0 ? '−' : '+'} ${BRL(Math.abs(v))}</b></div>`;
+          }).join('') : '<div class="axis-row"><span>Nenhuma movimentação registrada ainda.</span></div>'}
+        </div>
+      </div>`;
+    }
+
+    // 2. Cartão Agenda / Calendário (.es-cal)
+    if (card.classList.contains('es-cal')) {
+      const proximos = [...S.esc.rows].sort((a, b) => a.data.localeCompare(b.data)).slice(-8);
+      return `<div class="axis-extra">
+        <div style="font:600 .82rem var(--sans);text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin-bottom:.55rem">Domingos na Agenda de Escalas (${proximos.length})</div>
+        <div class="axis-list">
+          ${proximos.length ? proximos.map(r => {
+            const j = escCls(r.data, 'jovens');
+            const a = escCls(r.data, 'adultos');
+            const resumo = [j ? 'Jovens: ' + (escPessoas(j).join(', ') || 'definida') : '', a ? 'Adultos: ' + (escPessoas(a).join(', ') || 'definida') : ''].filter(Boolean).join(' · ') || 'Sem classes';
+            return `<div class="axis-row"><div><b>${escLong(r.data)}</b><div class="mut" style="font-size:.8rem">${E(resumo)}</div></div><button class="b sec sm" data-axis-goto-dia="${r.data}">Abrir</button></div>`;
+          }).join('') : '<div class="axis-row"><span>Nenhum domingo escalado ainda.</span></div>'}
+        </div>
+      </div>`;
+    }
+
+    // 3. Cartão de Classe ou Métrica
+    const totAlunos = S.stu.filter(s => s.ativo).length;
+    const totClasses = activeCls().length;
+    const doms = [...new Set(S.cs.map(x => x.data))].length;
+    return `<div class="axis-extra">
+      <div class="axis-kpis">
+        <div class="axis-kpi"><small>Domingo ativo</small><strong>${fd(S.date)}</strong></div>
+        <div class="axis-kpi"><small>Classes ativas</small><strong>${totClasses}</strong></div>
+        <div class="axis-kpi"><small>Alunos matriculados</small><strong>${totAlunos}</strong></div>
+        <div class="axis-kpi"><small>Domingos registrados</small><strong>${doms}</strong></div>
+      </div>
+      <p class="mut" style="margin:0;font-size:.86rem">Toque no botão <b>✕</b> acima ou fora deste cartão para recolher para a posição original.</p>
+    </div>`;
+  }
+
+  function collapseAxisCard() {
+    if (!AXIS.card) return;
+    const card = AXIS.card;
+    const ph = AXIS.placeholder;
+    const bd = AXIS.backdrop;
+
+    const extra = card.querySelector('.axis-extra');
+    if (extra) extra.remove();
+    const closeBtn = card.querySelector('.axis-close-btn');
+    if (closeBtn) closeBtn.remove();
+
+    card.classList.remove('axis-expanded');
+    card.setAttribute('style', AXIS.origStyle || '');
+
+    if (ph && ph.parentNode) {
+      ph.parentNode.insertBefore(card, ph);
+      ph.remove();
+    }
+    if (bd) bd.remove();
+
+    AXIS.card = null;
+    AXIS.placeholder = null;
+    AXIS.backdrop = null;
+    AXIS.origStyle = '';
+  }
+
+  function expandAxisCard(card) {
+    if (!card) return;
+    if (AXIS.card === card) { collapseAxisCard(); return; }
+    if (AXIS.card) collapseAxisCard();
+
+    const rect = card.getBoundingClientRect();
+    const cs = getComputedStyle(card);
+
+    // Placeholder mantém exatamente a posição e o espaço no fluxo
+    const ph = document.createElement(card.tagName.toLowerCase());
+    ph.className = card.className + ' axis-placeholder';
+    ph.style.width = rect.width + 'px';
+    ph.style.height = rect.height + 'px';
+    ph.style.margin = cs.margin;
+    card.parentNode.insertBefore(ph, card);
+
+    // Camada escura rgba(2, 4, 3, 0.84) no fundo de foco
+    const bd = document.createElement('div');
+    bd.className = 'axis-backdrop';
+    bd.setAttribute('data-axis', 'close');
+    document.body.appendChild(bd);
+
+    // Centro do próprio eixo do cartão
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    const targetW = Math.min(window.innerWidth * 0.92, 740);
+    const targetH = Math.min(window.innerHeight * 0.82, Math.max(rect.height + 240, 380));
+
+    // Mantém ancorado no centro do próprio eixo, com clamping seguro nas bordas
+    const pad = 12;
+    const left = Math.max(pad, Math.min(window.innerWidth - targetW - pad, centerX - targetW / 2));
+    const top = Math.max(pad, Math.min(window.innerHeight - targetH - pad, centerY - targetH / 2));
+
+    AXIS.card = card;
+    AXIS.placeholder = ph;
+    AXIS.backdrop = bd;
+    AXIS.origStyle = card.getAttribute('style') || '';
+
+    card.classList.add('axis-expanded');
+    card.style.left = left + 'px';
+    card.style.top = top + 'px';
+    card.style.width = targetW + 'px';
+    card.style.maxHeight = targetH + 'px';
+
+    // Botão de recolher (✕)
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'axis-close-btn';
+    closeBtn.setAttribute('data-axis', 'close');
+    closeBtn.setAttribute('aria-label', 'Recolher cartão');
+    closeBtn.textContent = '✕';
+    card.prepend(closeBtn);
+
+    // Conteúdo expandido contextual
+    card.insertAdjacentHTML('beforeend', buildAxisExtra(card));
+
+    // Expansão contínua a partir do centro do próprio eixo via Web Animations API
+    if (card.animate) {
+      const sx = Math.max(0.25, rect.width / targetW);
+      const sy = Math.max(0.25, rect.height / targetH);
+      card.animate(
+        [
+          { transform: `scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`, opacity: 0.85 },
+          { transform: 'scale(1, 1)', opacity: 1 }
+        ],
+        { duration: 210, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+      );
+    }
+  }
+
+  function injectAxisButtons() {
+    document.querySelectorAll('.card:not(.empty):not(.axis-placeholder), .stat').forEach(card => {
+      if (card.querySelector('.axis-exp-btn') || card.classList.contains('axis-expanded')) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'axis-exp-btn noprint';
+      btn.setAttribute('data-axis', 'open');
+      btn.setAttribute('title', 'Expandir cartão no eixo');
+      btn.setAttribute('aria-label', 'Expandir cartão');
+      btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
+      card.appendChild(btn);
+    });
+  }
+
+  document.addEventListener('click', e => {
+    const openBtn = e.target.closest('[data-axis="open"]');
+    if (openBtn) {
+      e.stopPropagation();
+      const card = openBtn.closest('.card, .stat');
+      expandAxisCard(card);
+      return;
+    }
+    const closeBtn = e.target.closest('[data-axis="close"]');
+    if (closeBtn) {
+      e.stopPropagation();
+      collapseAxisCard();
+      return;
+    }
+    const gotoDia = e.target.closest('[data-axis-goto-dia]');
+    if (gotoDia) {
+      const d = gotoDia.getAttribute('data-axis-goto-dia');
+      collapseAxisCard();
+      if (S.role === 'esc') {
+        S.esc.dia = d;
+        S.esc.mes = d.slice(0, 7);
+        render();
+      } else {
+        S.date = d;
+        render();
+      }
+    }
+  });
+
+  document.addEventListener('dblclick', e => {
+    if (e.target.closest('button, input, select, textarea, a, label')) return;
+    const card = e.target.closest('.card:not(.empty), .stat');
+    if (card) expandAxisCard(card);
+  });
+
+  /* ---------- 4. BARRA DE COMANDO RÁPIDA & ASSISTENTE INTEGRADOS ---------- */
+  const COMMANDS = [
+    { cmd: '/agenda', label: 'Agenda', desc: 'Calendário de domingos, datas com aula e sem aula' },
+    { cmd: '/escalas', label: 'Escalas', desc: 'Escalas de professores (Jovens e Adultos) e WhatsApp' },
+    { cmd: '/avisos', label: 'Avisos', desc: 'Quadro de avisos, domingos sem aula e observações' },
+    { cmd: '/chat', label: 'Assistente', desc: 'Conversar com o Assistente EBD sobre dados ao vivo' },
+    { cmd: '/disponibilidade', label: 'Disponibilidade', desc: 'Disponibilidade dos professores para os próximos domingos' },
+    { cmd: '/ranking', label: 'Ranking', desc: 'Ranking de presença dos alunos e cumprimento de escalas' },
+    { cmd: '/perfil', label: 'Perfil', desc: 'Perfil atual, permissões e troca rápida de função' }
+  ];
+
+  const UX = {
+    open: false,
+    tab: '/chat',
+    query: '',
+    acIdx: 0,
+    messages: [
+      { role: 'bot', html: 'Olá! Sou o <strong>Assistente EBD</strong>. Use os comandos rápidos (<code>/agenda</code>, <code>/escalas</code>, <code>/avisos</code>, <code>/chat</code>, <code>/disponibilidade</code>, <code>/ranking</code>, <code>/perfil</code>) ou pergunte sobre presenças, ofertas, saldo, alunos ou escalas.' }
+    ],
+    avisosLocal: JSON.parse(localStorage.getItem('ebd_avisos_local') || '[]'),
+    dispMap: JSON.parse(localStorage.getItem('ebd_disp_map') || '{}')
+  };
+
+  function saveLocalUX() {
+    try {
+      localStorage.setItem('ebd_avisos_local', JSON.stringify(UX.avisosLocal));
+      localStorage.setItem('ebd_disp_map', JSON.stringify(UX.dispMap));
+    } catch (_) {}
+  }
+
+  function answerAssistant(rawText) {
+    const q = String(rawText || '').trim();
+    const low = q.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+    const cs = leaves();
+    const ag = cs.map(c => ({ c, ...agg(S.date, c) }));
+    const pres = sum(ag, 'pres');
+    const falt = sum(ag, 'falt');
+    const mat = sum(ag, 'mat');
+    const bib = sum(ag, 'bib');
+    const rev = sum(ag, 'rev');
+    const vis = sum(ag, 'vis');
+    const ofDom = sum(ag, 'of');
+    const saldo = saldoAtual();
+
+    if (/saldo|caixa|tesouraria|dinheiro|financeiro/.test(low)) {
+      return `<strong>Saldo atual da Tesouraria:</strong> ${BRL(saldo)}.<br>No domingo <strong>${fd(S.date)}</strong>, as ofertas somam <strong>${BRL(ofDom)}</strong> across ${cs.length} classe(s).`;
+    }
+    if (/oferta|pix|arrecad/.test(low)) {
+      const det = ag.map(a => `• ${E(a.c.nome)}: <strong>${BRL(a.of)}</strong>${a.pix ? ` (Pix: ${BRL(a.pix)})` : ''}`).join('<br>');
+      return `<strong>Ofertas de domingo (${fd(S.date)}):</strong> Total de <strong>${BRL(ofDom)}</strong>.<br>${det || 'Sem classes ativas.'}`;
+    }
+    if (/presente|frequencia|chamada|falta|aluno|visitante|biblia|revista/.test(low)) {
+      return `<strong>Resumo de chamada (${fd(S.date)}):</strong><br>• Matriculados: <strong>${mat}</strong><br>• Presentes: <strong>${pres}</strong> (${mat ? Math.round(pres * 100 / mat) : 0}%)<br>• Faltas: <strong>${falt}</strong><br>• Bíblias: <strong>${bib}</strong> · Revistas: <strong>${rev}</strong> · Visitantes: <strong>${vis}</strong>`;
+    }
+    if (/escala|professor|licao|topico/.test(low)) {
+      const r = escByDay(S.date) || S.esc.rows[S.esc.rows.length - 1];
+      if (!r) return 'Ainda não há escalas cadastradas. Use <code>/escalas</code> para abrir o painel de escalas.';
+      const det = ESC_CLS.map(c => {
+        const x = escCls(r.data, c.k);
+        return x ? `• <strong>${c.nome}</strong>${x.licao ? ` (Lição ${x.licao})` : ''}: ${E(escPessoas(x).join(', ') || 'sem professor definido')}` : '';
+      }).filter(Boolean).join('<br>');
+      return `<strong>Escala de ${escLong(r.data)} (${E(r.horario)}):</strong><br>${det || 'Sem classes preenchidas.'}`;
+    }
+    if (/ranking|melhor|destaque/.test(low)) {
+      UX.tab = '/ranking';
+      return 'Abri o ranking atualizado de presença dos alunos e cumprimento de escalas na aba <code>/ranking</code>.';
+    }
+    return `<strong>Resumo rápido da EBD (${fd(S.date)}):</strong><br>• Classes ativas: <strong>${activeCls().length}</strong> · Alunos ativos: <strong>${S.stu.filter(s => s.ativo).length}</strong><br>• Presentes no domingo: <strong>${pres}</strong> · Faltas: <strong>${falt}</strong> · Ofertas: <strong>${BRL(ofDom)}</strong><br>• Saldo da Tesouraria: <strong>${BRL(saldo)}</strong><br>Experimente os comandos <code>/agenda</code>, <code>/escalas</code>, <code>/avisos</code>, <code>/disponibilidade</code>, <code>/ranking</code> ou <code>/perfil</code>.`;
+  }
+
+  function renderCmdContent() {
+    if (UX.tab === '/agenda') {
+      const doms = sundays().slice(0, 10);
+      return `<div>
+        <div class="axis-kpis">
+          <div class="axis-kpi"><small>Domingo ativo</small><strong>${fd(S.date)}</strong></div>
+          <div class="axis-kpi"><small>Status</small><strong>${semAula(S.date) ? 'Sem aula' : 'Aula normal'}</strong></div>
+          <div class="axis-kpi"><small>Escalas criadas</small><strong>${S.esc.rows.length}</strong></div>
+        </div>
+        <div class="axis-list">
+          ${doms.map(d => {
+            const sem = semAula(d);
+            const temEsc = !!escByDay(d);
+            const temReg = S.cs.some(x => x.data === d);
+            return `<div class="axis-row">
+              <div><b>Domingo, ${fd(d)}</b><div class="mut" style="font-size:.8rem">${sem ? 'Marcado como sem aula' : (temReg ? 'Com chamada registrada' : 'Aguardando chamada')}${temEsc ? ' · Escala publicada' : ''}</div></div>
+              <button class="b ${d === S.date ? '' : 'sec'} sm" data-cmd="selectDate" data-val="${d}">${d === S.date ? 'Ativo' : 'Abrir'}</button>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }
+
+    if (UX.tab === '/escalas') {
+      const rows = [...S.esc.rows].sort((a, b) => b.data.localeCompare(a.data)).slice(0, 8);
+      return `<div>
+        <div class="row" style="justify-content:space-between;margin-bottom:.75rem">
+          <span class="mut">Escalas cadastradas no banco (${S.esc.rows.length})</span>
+          <button class="b sm" data-cmd="goEscalas">Abrir tela completa de Escalas</button>
+        </div>
+        <div class="axis-list">
+          ${rows.length ? rows.map(r => {
+            const blocos = ESC_CLS.map(c => {
+              const x = escCls(r.data, c.k);
+              return x ? `<div><strong>${c.nome}:</strong> ${E(escPessoas(x).join(', ') || '—')}${x.licao ? ` (Lição ${x.licao})` : ''}</div>` : '';
+            }).filter(Boolean).join('');
+            return `<div class="card" style="margin:0;padding:.85rem 1rem">
+              <div class="row" style="justify-content:space-between">
+                <b>Domingo, ${escLong(r.data)} · ${E(r.horario)}</b>
+                <button class="b sec sm" data-cmd="copyEsc" data-val="${r.data}">Copiar WhatsApp</button>
+              </div>
+              <div style="margin-top:.45rem;font-size:.88rem">${blocos || '<span class="mut">Sem classes preenchidas</span>'}</div>
+            </div>`;
+          }).join('') : '<div class="card empty">Nenhuma escala cadastrada ainda.</div>'}
+        </div>
+      </div>`;
+    }
+
+    if (UX.tab === '/avisos') {
+      const semAulas = S.dom.filter(x => x.sem_aula).map(x => ({ titulo: 'Sem aula no domingo ' + fd(x.data), detalhe: 'Domingo marcado sem aula pelo Superintendente', tag: 'Calendário' }));
+      const obsClasses = S.cs.filter(x => x.oferta_obs && x.oferta_obs.trim()).map(x => {
+        const c = S.cls.find(k => k.id == x.class_id);
+        return { titulo: (c ? c.nome : 'Classe') + ' · ' + fd(x.data), detalhe: x.oferta_obs, tag: 'Classe' };
+      });
+      const notasFin = S.notas.map(n => ({ titulo: 'Nota da Tesouraria', detalhe: n.texto, tag: 'Tesouraria' }));
+      const todos = [...UX.avisosLocal.map((a, idx) => ({ titulo: a.titulo, detalhe: a.texto, tag: 'Aviso rápido', idx })), ...semAulas, ...obsClasses, ...notasFin];
+      return `<div>
+        <div class="card" style="margin:0 0 .85rem;padding:.85rem">
+          <div class="row">
+            <input id="cmd-aviso-in" placeholder="Escreva um novo aviso para a equipe ou classes..." style="flex:1;min-width:180px">
+            <button class="b sm" data-cmd="avisoAdd">Publicar aviso</button>
+          </div>
+        </div>
+        <div class="axis-list">
+          ${todos.length ? todos.map(a => `<div class="axis-row">
+            <div><span class="es-chip" style="margin-bottom:.25rem">${E(a.tag)}</span><div style="font-weight:600">${E(a.titulo)}</div><div class="mut" style="font-size:.86rem">${E(a.detalhe)}</div></div>
+            ${typeof a.idx === 'number' ? `<button class="b red sm" data-cmd="avisoDel" data-val="${a.idx}">Remover</button>` : ''}
+          </div>`).join('') : '<div class="card empty">Nenhum aviso ativo no momento.</div>'}
+        </div>
+      </div>`;
+    }
+
+    if (UX.tab === '/disponibilidade') {
+      const profs = [
+        ...ESC_CLS.flatMap(c => c.profs.map(p => ({ nome: p, grupo: c.nome }))),
+        ...DEV.pes.filter(p => p.ativo).map(p => ({ nome: p.nome, grupo: FUNC_EQ[p.funcao] || 'Equipe' }))
+      ];
+      const vistos = new Set();
+      const lista = profs.filter(p => { if (vistos.has(p.nome)) return false; vistos.add(p.nome); return true; });
+      const dom = S.date;
+      return `<div>
+        <div class="row" style="justify-content:space-between;margin-bottom:.75rem">
+          <span>Disponibilidade para <strong>Domingo, ${fd(dom)}</strong></span>
+          <span class="mut" style="font-size:.82rem">Toque para alternar status</span>
+        </div>
+        <div class="disp-grid">
+          ${lista.map(p => {
+            const key = dom + '::' + p.nome;
+            const escalado = ESC_CLS.some(c => {
+              const x = escCls(dom, c.k);
+              return x && escPessoas(x).includes(p.nome);
+            });
+            const status = UX.dispMap[key] || (escalado ? 'escalado' : 'disponivel');
+            const badge = status === 'escalado' ? 'Escalado no domingo' : (status === 'indisponivel' ? 'Indisponível' : 'Disponível');
+            const clsBtn = status === 'indisponivel' ? 'b red sm' : (status === 'escalado' ? 'b sm' : 'b ok sm');
+            return `<div class="disp-card">
+              <div><b>${E(p.nome)}</b><div class="mut" style="font-size:.82rem">${E(p.grupo)}</div></div>
+              <button class="${clsBtn}" data-cmd="dispToggle" data-val="${E(key)}">${badge}</button>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }
+
+    if (UX.tab === '/ranking') {
+      const rankAlunos = S.stu.filter(s => s.ativo).map(s => {
+        const recs = S.rec.filter(r => r.student_id === s.id);
+        const pres = recs.filter(r => r.presente === true).length;
+        const tot = recs.filter(r => r.presente !== null).length;
+        const bib = recs.filter(r => r.biblia === true).length;
+        const c = S.cls.find(k => k.id == s.class_id);
+        return { nome: s.nome, classe: c ? c.nome : '', pres, tot, bib, pct: tot ? Math.round(pres * 100 / tot) : 0 };
+      }).sort((a, b) => b.pres - a.pres || b.bib - a.bib || a.nome.localeCompare(b.nome)).slice(0, 12);
+
+      const rankProfs = escStats();
+      return `<div style="display:grid;gap:1rem">
+        <div>
+          <h4 style="margin:0 0 .5rem">Ranking de Presença — Alunos</h4>
+          <div class="axis-list">
+            ${rankAlunos.length ? rankAlunos.map((a, i) => `<div class="axis-row">
+              <div><strong>#${i + 1} ${E(a.nome)}</strong> <span class="mut">(${E(a.classe)})</span><div class="mut" style="font-size:.8rem">${a.pres} presença(s) · ${a.bib} Bíblia(s)</div></div>
+              <b>${a.pct}%</b>
+            </div>`).join('') : '<div class="mut">Sem registros de presença suficientes.</div>'}
+          </div>
+        </div>
+        <div>
+          <h4 style="margin:0 0 .5rem">Ranking de Escalas — Professores</h4>
+          <div class="axis-list">
+            ${rankProfs.map((p, i) => `<div class="axis-row">
+              <div><strong>#${i + 1} ${E(p.p)}</strong> <span class="mut">(${E(p.c.nome)})</span><div class="mut" style="font-size:.8rem">${p.ok} cumprida(s) · ${p.no} não cumprida(s)</div></div>
+              <b>${p.ok}</b>
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>`;
+    }
+
+    if (UX.tab === '/perfil') {
+      const c = S.cls.find(x => x.id == S.cid);
+      return `<div>
+        <div class="axis-kpis">
+          <div class="axis-kpi"><small>Função ativa</small><strong>${E(ROLES[S.role] || 'Não selecionada')}</strong></div>
+          <div class="axis-kpi"><small>Classe atual</small><strong>${E(c ? c.nome : '—')}</strong></div>
+          <div class="axis-kpi"><small>Domingo ativo</small><strong>${fd(S.date)}</strong></div>
+        </div>
+        <div style="font:600 .82rem var(--sans);text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin-bottom:.5rem">Alternar função rapidamente</div>
+        <div class="axis-list">
+          ${Object.entries(ROLES).map(([k, label]) => `<div class="axis-row">
+            <b>${E(label)}</b>
+            <button class="b ${S.role === k ? '' : 'sec'} sm" data-a="role" data-id="${k}" data-cmd="closeModal">${S.role === k ? 'Ativo' : 'Entrar'}</button>
+          </div>`).join('')}
+        </div>
+      </div>`;
+    }
+
+    // Padrão: /chat (Assistente EBD)
+    return `<div>
+      ${UX.messages.map(m => `<div class="chat-msg ${m.role}">${m.html}</div>`).join('')}
+    </div>`;
+  }
+
+  function renderUXLayer() {
+    const layer = document.getElementById('ux-layer');
+    if (!layer) return;
+
+    // Injeta a barra de comando rápida no topo do container principal quando logado
+    const shellMain = document.querySelector('.shell-main');
+    if (shellMain && S.role) {
+      let dock = document.getElementById('cmd-dock');
+      if (!dock) {
+        dock = document.createElement('div');
+        dock.id = 'cmd-dock';
+        dock.className = 'cmd-bar-wrap noprint';
+        const header = shellMain.querySelector('header');
+        if (header && header.nextSibling) {
+          shellMain.insertBefore(dock, header.nextSibling);
+        } else {
+          shellMain.prepend(dock);
+        }
+      }
+      const q = UX.query;
+      const showAc = q.startsWith('/');
+      const matches = showAc ? COMMANDS.filter(c => c.cmd.startsWith(q.toLowerCase())) : [];
+      dock.innerHTML = `<div class="cmd-shell">
+        <div class="cmd-input-row">
+          <span class="cmd-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>
+          <input id="cmd-input" class="cmd-input" type="text" value="${E(q)}" placeholder="Comando rápido (/agenda, /escalas, /avisos, /chat, /disponibilidade, /ranking, /perfil) ou pergunte..." autocomplete="off">
+          <button type="button" class="b sm" data-cmd="runInput">Abrir</button>
+        </div>
+        <div class="cmd-chips">
+          ${COMMANDS.map(c => `<button type="button" class="cmd-chip${UX.open && UX.tab === c.cmd ? ' on' : ''}" data-cmd="openTab" data-val="${c.cmd}">${c.cmd}</button>`).join('')}
+        </div>
+        ${showAc && matches.length ? `<div class="cmd-ac" role="listbox">
+          ${matches.map((m, i) => `<button type="button" class="cmd-ac-item${i === UX.acIdx ? ' sel' : ''}" data-cmd="openTab" data-val="${m.cmd}">
+            <span><code>${m.cmd}</code> ${E(m.label)}</span>
+            <small class="mut">${E(m.desc)}</small>
+          </button>`).join('')}
+        </div>` : ''}
+      </div>`;
+    }
+
+    // Modal do Assistente e Comandos sobre camada escura rgba(2, 4, 3, 0.84)
+    if (!UX.open) {
+      layer.innerHTML = '';
+      return;
+    }
+    const activeCmd = COMMANDS.find(c => c.cmd === UX.tab) || COMMANDS[3];
+    layer.innerHTML = `<div class="cmd-backdrop" data-cmd="closeModal">
+      <div class="cmd-modal" role="dialog" aria-modal="true" aria-label="Assistente e Comandos EBD">
+        <div class="cmd-mhead">
+          <h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg> Assistente EBD · ${E(activeCmd.cmd)}</h3>
+          <button type="button" class="cmd-mclose" data-cmd="closeModal" aria-label="Fechar assistente">✕</button>
+        </div>
+        <div class="cmd-mtabs">
+          ${COMMANDS.map(c => `<button type="button" class="cmd-chip${UX.tab === c.cmd ? ' on' : ''}" data-cmd="openTab" data-val="${c.cmd}">${c.cmd}</button>`).join('')}
+        </div>
+        <div class="cmd-body" id="cmd-body">${renderCmdContent()}</div>
+        <div class="cmd-mfoot">
+          <input id="cmd-chat-in" type="text" placeholder="Pergunte ao Assistente EBD ou digite /comando..." autocomplete="off">
+          <button type="button" class="b sm" data-cmd="chatSend">Enviar</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function executeCommandOrChat(raw) {
+    const text = String(raw || '').trim();
+    if (!text) {
+      UX.open = true;
+      renderUXLayer();
+      return;
+    }
+    const first = text.split(/\s+/)[0].toLowerCase();
+    const found = COMMANDS.find(c => c.cmd === first);
+    UX.query = '';
+    UX.acIdx = 0;
+    UX.open = true;
+    if (found) {
+      UX.tab = found.cmd;
+      const rest = text.slice(found.cmd.length).trim();
+      if (rest) {
+        UX.messages.push({ role: 'user', html: E(text) });
+        UX.messages.push({ role: 'bot', html: answerAssistant(rest) });
+      }
+    } else {
+      UX.tab = '/chat';
+      UX.messages.push({ role: 'user', html: E(text) });
+      UX.messages.push({ role: 'bot', html: answerAssistant(text) });
+    }
+    renderUXLayer();
+    const body = document.getElementById('cmd-body');
+    if (body) body.scrollTop = body.scrollHeight;
+  }
+
+  document.addEventListener('input', e => {
+    if (e.target && e.target.id === 'cmd-input') {
+      UX.query = e.target.value;
+      UX.acIdx = 0;
+      const ss = e.target.selectionStart;
+      renderUXLayer();
+      const ni = document.getElementById('cmd-input');
+      if (ni) { ni.focus(); try { ni.setSelectionRange(ss, ss); } catch (_) {} }
+    }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (AXIS.card) { e.preventDefault(); collapseAxisCard(); return; }
+      if (UX.open) { e.preventDefault(); UX.open = false; renderUXLayer(); return; }
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      UX.open = !UX.open;
+      renderUXLayer();
+      setTimeout(() => { const i = document.getElementById('cmd-chat-in') || document.getElementById('cmd-input'); if (i) i.focus(); }, 0);
+      return;
+    }
+    if (e.key === '/' && !e.target.closest('input, textarea, select') && S.role) {
+      e.preventDefault();
+      UX.query = '/';
+      renderUXLayer();
+      const i = document.getElementById('cmd-input');
+      if (i) { i.focus(); i.setSelectionRange(1, 1); }
+      return;
+    }
+    if (e.target && e.target.id === 'cmd-input') {
+      const matches = UX.query.startsWith('/') ? COMMANDS.filter(c => c.cmd.startsWith(UX.query.toLowerCase())) : [];
+      if (e.key === 'ArrowDown' && matches.length) {
+        e.preventDefault();
+        UX.acIdx = (UX.acIdx + 1) % matches.length;
+        renderUXLayer();
+        const ni = document.getElementById('cmd-input'); if (ni) ni.focus();
+      } else if (e.key === 'ArrowUp' && matches.length) {
+        e.preventDefault();
+        UX.acIdx = (UX.acIdx - 1 + matches.length) % matches.length;
+        renderUXLayer();
+        const ni = document.getElementById('cmd-input'); if (ni) ni.focus();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (matches.length && UX.query.startsWith('/') && !UX.query.includes(' ')) {
+          executeCommandOrChat(matches[UX.acIdx].cmd);
+        } else {
+          executeCommandOrChat(e.target.value);
+        }
+      }
+    } else if (e.target && e.target.id === 'cmd-chat-in' && e.key === 'Enter') {
+      e.preventDefault();
+      const v = e.target.value;
+      e.target.value = '';
+      executeCommandOrChat(v);
+    } else if (e.target && e.target.id === 'cmd-aviso-in' && e.key === 'Enter') {
+      e.preventDefault();
+      const v = e.target.value.trim();
+      if (v) {
+        UX.avisosLocal.unshift({ titulo: 'Aviso · ' + fd(S.date), texto: v });
+        saveLocalUX();
+        renderUXLayer();
+      }
+    }
+  });
+
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-cmd]');
+    if (!t) return;
+    const c = t.getAttribute('data-cmd');
+    const val = t.getAttribute('data-val');
+    if (c === 'closeModal') {
+      if (t.classList.contains('cmd-backdrop') && e.target !== t) return;
+      UX.open = false;
+      renderUXLayer();
+    } else if (c === 'openTab') {
+      UX.tab = val;
+      UX.query = '';
+      UX.open = true;
+      renderUXLayer();
+    } else if (c === 'runInput') {
+      const inp = document.getElementById('cmd-input');
+      executeCommandOrChat(inp ? inp.value : '');
+    } else if (c === 'chatSend') {
+      const inp = document.getElementById('cmd-chat-in');
+      const v = inp ? inp.value : '';
+      if (inp) inp.value = '';
+      executeCommandOrChat(v);
+    } else if (c === 'selectDate') {
+      S.date = val;
+      UX.open = false;
+      render();
+    } else if (c === 'goEscalas') {
+      UX.open = false;
+      S.role = 'esc';
+      S.esc.mode = null;
+      loadEsc();
+      render();
+    } else if (c === 'copyEsc') {
+      escCopy(escTexto(val));
+    } else if (c === 'avisoAdd') {
+      const inp = document.getElementById('cmd-aviso-in');
+      const v = inp ? inp.value.trim() : '';
+      if (v) {
+        UX.avisosLocal.unshift({ titulo: 'Aviso · ' + fd(S.date), texto: v });
+        saveLocalUX();
+        renderUXLayer();
+      }
+    } else if (c === 'avisoDel') {
+      UX.avisosLocal.splice(+val, 1);
+      saveLocalUX();
+      renderUXLayer();
+    } else if (c === 'dispToggle') {
+      const cur = UX.dispMap[val] || 'disponivel';
+      UX.dispMap[val] = cur === 'disponivel' ? 'indisponivel' : 'disponivel';
+      saveLocalUX();
+      renderUXLayer();
+    }
+  });
+
+  /* ---------- 5. INTEGRAÇÃO COM RENDER() + FALLBACK OFFLINE EMBUTIDO ---------- */
+  const prevRender = window.render;
+  window.render = function () {
+    if (AXIS.card) collapseAxisCard();
+    const res = prevRender.apply(this, arguments);
+    injectAxisButtons();
+    renderUXLayer();
+    reapplyNeonPulseIfActive();
+    return res;
+  };
+
+  // Fallback offline self-contained em IndexedDB caso o arquivo seja hospedado sozinho sem sw.js externo
+  (function initEmbeddedOfflineQueue() {
+    const DB = 'ebd-fila', STORE = 'req';
+    function openFila() {
+      return new Promise((res, rej) => {
+        const r = indexedDB.open(DB, 1);
+        r.onupgradeneeded = () => {
+          if (!r.result.objectStoreNames.contains(STORE)) {
+            r.result.createObjectStore(STORE, { keyPath: 'id', autoIncrement: true });
+          }
+        };
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
+    }
+    async function flushEmbedded() {
+      if (!navigator.onLine) return;
+      try {
+        const db = await openFila();
+        const items = await new Promise((res, rej) => {
+          const t = db.transaction(STORE, 'readonly');
+          const req = t.objectStore(STORE).getAll();
+          req.onsuccess = () => res(req.result || []);
+          req.onerror = () => rej(req.error);
+        });
+        let sent = 0;
+        for (const it of items) {
+          try {
+            const r = await fetch(it.url, { method: it.method, headers: it.headers, body: it.body });
+            if (r.ok || (r.status >= 400 && r.status < 500)) {
+              await new Promise((res, rej) => {
+                const t = db.transaction(STORE, 'readwrite');
+                t.objectStore(STORE).delete(it.id);
+                t.oncomplete = () => res();
+                t.onerror = () => rej(t.error);
+              });
+              sent++;
+            }
+          } catch (_) { break; }
+        }
+        if (sent > 0 && typeof toast === 'function') {
+          toast(sent + ' registro(s) pendente(s) sincronizado(s).');
+        }
+      } catch (_) {}
+    }
+    window.addEventListener('online', flushEmbedded);
+    window.addEventListener('load', () => setTimeout(flushEmbedded, 1200));
+  })();
+})();
 </script>
 </body>
 </html>
